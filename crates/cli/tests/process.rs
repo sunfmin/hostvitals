@@ -607,12 +607,27 @@ fn malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_read
         "fs_usage",
         json!({"stdout":"fs_usage: tracing is unavailable\n"}),
     );
-    lab.write("lsof",json!({"stdout":"p123\0\nfcwd\0tDIR\0n/tmp\0\nf5\0tIPv6\0PUDP\0n[fe80::1%en0]:5000->[fe80::2%en0]:5353\0\n"}));
+    // lsof reports no working directory: the cwd is skipped, never guessed.
+    lab.write(
+        "lsof",
+        json!({"stdout":"p123\0\nf5\0tIPv6\0PUDP\0n[fe80::1%en0]:5000->[fe80::2%en0]:5353\0\n"}),
+    );
     let (out, a) = lab.run();
     assert!(out.status.success());
     assert!(a["file_activity"].is_null(), "{a}");
     assert_eq!(a["sockets"][0]["remote_ip"], "fe80::2%en0");
     assert_eq!(a["sockets"][0]["remote_port"], 5353);
+    assert!(a["cwd"].is_null(), "{a}");
+    assert!(
+        a["skipped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["measurement"] == "cwd"
+                && s["reason"] == "lsof did not report a working directory"
+                && s["fix"] == "sudo hostvitals process 123 --seconds 1"),
+        "{a}"
+    );
 }
 
 #[test]

@@ -54,7 +54,11 @@ fn parse(text: &str) -> Result<BTreeMap<u32, SnapshotProcess>, String> {
             let p = SnapshotProcess {
                 pid: fields[0].parse().map_err(|_| "invalid pid")?,
                 parent_pid: fields[1].parse().map_err(|_| "invalid parent pid")?,
-                uid: fields[2].parse().map_err(|_| "invalid uid")?,
+                // ps prints uid_t as signed: nobody's 4294967294 is -2.
+                uid: fields[2]
+                    .parse::<i32>()
+                    .map(|uid| uid as u32)
+                    .map_err(|_| "invalid uid")?,
                 user: fields[3].into(),
                 cpu_hundredths: cpu_time(fields[4]).ok_or("invalid cumulative CPU time")?,
                 resident_bytes: fields[5]

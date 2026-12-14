@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "A process table that cannot be read by the deadline, or is missing or malformed, leaves `processes`, `apps`, `window_seconds` and every Ranking in `rankings` null with one `processes` skipped entry; `rankings` stays an object, so a caller that reads it as one, such as afkconvoy, keeps the rest of the answer.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

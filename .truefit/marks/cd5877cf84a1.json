@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Names use `ucomm` (macOS accounting names, potentially truncated), not `comm`, which can contain a mutable title and arguments; an empty or slash-only name becomes `unknown`. A third-party binary's task information and rusage fail for root processes such as fseventsd, WindowServer and launchd, even though their names and pids are visible.",
+  "source": "docs/adr/0002-system-observation-sources.md:7",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

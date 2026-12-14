@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "The nettop and ioreg Windows each run in their own thread, and each Window's wait ends at the deadline at the latest: a Window that cannot close is skipped with the bound as its reason, never shortened.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

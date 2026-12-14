@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`hostvitals profile --help` documents every JSON key, ranking semantics, partial results and collection limits.",
+  "source": "README.md:31",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

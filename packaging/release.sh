@@ -8,10 +8,23 @@
 #   check <tag>      require v<version> at HEAD, with a clean checkout
 #   build            build both macOS binaries on stable, at the clean tag
 #   package          check both binaries' arch and --version, then archive them
-#   formula          generate a Homebrew formula from the archives on stdout
+#   desc             check the formula's desc, Cargo.toml's description of
+#                    the hostvitals crate, its one home, and print it
+#   formula          generate a Homebrew formula from the archives on stdout,
+#                    publishing nothing: the release's dry run. It refuses a
+#                    desc that breaks a rule of `desc`'s, and marks the formula
+#                    `# audience: agent` exactly when skills/hostvitals/SKILL.md
+#                    exists
 #   release          upload archives, checksums and generated formula to GitHub
 #   tap              generate and push Formula/hostvitals.rb to sunfmin/tap
 #   publish          release, then tap; safe to retry after a partial failure
+#   cut <vX.Y.Z>     what factorium.toml's [cut] runs, at the base's tip:
+#                    set the version and commit it, tag it, doctor, build,
+#                    package, push the tag to origin, publish. factorium then
+#                    tags what it left at HEAD (the tag already there) and
+#                    upgrades sunfmin/tap/hostvitals. A cut that fails takes
+#                    back the tag it pushed, so the next cut is this version
+#                    again
 #
 # DIST overrides dist/. Binaries are read from the target directory cargo
 # metadata reports, whatever sets it: huacnlee/cargo ignores CARGO_TARGET_DIR.
@@ -61,17 +74,62 @@ target() {
     esac
 }
 
-# Where cargo builds a target's release binary, as cargo itself reports it.
-built() {
+# What cargo metadata reports of this workspace, read by jq's filter $1.
+metadata() {
     command -v jq >/dev/null || {
         echo "release: jq reads cargo metadata and is missing: brew install jq" >&2
         exit 1
     }
-    target_directory=$(cargo metadata --manifest-path "$ROOT/Cargo.toml" --format-version 1 --no-deps --offline --locked 2>/dev/null | jq -er .target_directory) || {
+    cargo metadata --manifest-path "$ROOT/Cargo.toml" --format-version 1 --no-deps --offline --locked 2>/dev/null | jq -er "$1"
+}
+
+# Where cargo builds a target's release binary, as cargo itself reports it.
+built() {
+    target_directory=$(metadata .target_directory) || {
         echo "release: cargo metadata reports no target directory: cargo metadata --format-version 1 --no-deps" >&2
         exit 1
     }
     echo "$target_directory/$(target "$1")/release/$NAME"
+}
+
+# The formula's desc: the crate's description, refused, naming the rule, when
+# it breaks one. Homebrew caps a desc at 80 characters; the rest keep it a
+# plain English sentence of what the tool does.
+desc() {
+    said=$(metadata ".packages[] | select(.name == \"$NAME\") | .description // \"\"") || said=
+    fix="set description in crates/cli/Cargo.toml"
+    lower=$(printf '%s' "$said" | tr '[:upper:]' '[:lower:]')
+    if [ -z "$said" ]; then
+        echo "release: the desc is empty: $fix" >&2
+        exit 1
+    fi
+    if [ "$(printf '%s' "$said" | wc -m | tr -d ' ')" -gt 80 ]; then
+        echo "release: the desc is over 80 characters: $fix" >&2
+        exit 1
+    fi
+    case "$lower" in
+    "$NAME"*)
+        echo "release: the desc starts with the tool's name, $NAME: $fix" >&2
+        exit 1
+        ;;
+    *binary* | *"parses a command"*)
+        echo "release: the desc says 'binary' or 'parses a command', words of how it is made, not of what it does: $fix" >&2
+        exit 1
+        ;;
+    *.)
+        echo "release: the desc ends with a period: $fix" >&2
+        exit 1
+        ;;
+    esac
+    printf '%s\n' "$said"
+}
+
+# The formula's marker, a line of its own after the class line, when the
+# repo holds an agent skill; nothing otherwise.
+audience() {
+    if [ -f "$ROOT/skills/$NAME/SKILL.md" ]; then
+        printf '\n  # audience: agent'
+    fi
 }
 
 archive() {
@@ -187,13 +245,18 @@ package)
     done
     (cd "$DIST" && for architecture in $ARCHES; do shasum -a 256 "$(archive "$architecture")"; done) >"$DIST/SHA256SUMS"
     ;;
+desc)
+    stable
+    desc
+    ;;
 formula)
     stable
+    desc=$(desc)
     need_archives
     base=https://github.com/$REPO/releases/download/v$(version)
     cat <<FORMULA
-class Hostvitals < Formula
-  desc "Read-only observations of a Mac and its processes for agents"
+class Hostvitals < Formula$(audience)
+  desc "$desc"
   homepage "https://github.com/$REPO"
   version "$(version)"
   license "MIT"
@@ -267,6 +330,39 @@ tap)
 publish)
     "$SCRIPT" release
     "$SCRIPT" tap
+    ;;
+cut)
+    tag=${2:?usage: release.sh cut <vX.Y.Z>}
+    to=${tag#v}
+    if [ "$tag" = "$to" ] || [ -n "$(git status --porcelain)" ]; then
+        echo "release: cut takes vX.Y.Z on a clean checkout, as factorium gives it: packaging/release.sh cut v1.2.3" >&2
+        exit 2
+    fi
+    "$SCRIPT" set "$to"
+    git commit --quiet -m "$NAME $to" Cargo.toml Cargo.lock
+    git tag "$tag"
+    pushed=
+    # shellcheck disable=SC2329 # run by the trap
+    untag() {
+        status=$?
+        git tag -d "$tag" >/dev/null
+        if [ "$status" -ne 0 ] && [ -n "$pushed" ]; then
+            git push --quiet origin ":refs/tags/$tag" || echo "release: could not take $tag back from origin: git push origin :refs/tags/$tag" >&2
+        fi
+        exit "$status"
+    }
+    trap untag EXIT
+    "$SCRIPT" build
+    "$SCRIPT" package >/dev/null
+    there=$(git ls-remote origin "refs/tags/$tag" | cut -f1)
+    if [ -z "$there" ]; then
+        git push --quiet origin "refs/tags/$tag"
+        pushed=yes
+    elif [ "$there" != "$(git rev-parse HEAD)" ]; then
+        echo "release: origin's $tag is on $there, not this cut's commit: cut the next version" >&2
+        exit 1
+    fi
+    "$SCRIPT" publish
     ;;
 *)
     awk 'NR > 1 && !/^#/ { exit } NR > 1' "$SCRIPT" >&2

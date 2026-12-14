@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "An unreadable or unknown level is Skipped alone, never assumed normal.",
+  "source": "docs/adr/0002-system-observation-sources.md:14",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

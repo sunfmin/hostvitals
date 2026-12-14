@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Reports are owner-only (0600) inside owner-only directories (0700), remain readable after exit, and may be purged by macOS.",
+  "source": "README.md:31",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

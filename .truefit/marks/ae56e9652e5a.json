@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Suggestions let the caller inspect memory Rankings again, run `hostvitals memory PID` for Resident, run `hostvitals profile PID` for CPU, or run `diskreap scan` for space ownership; `now` never executes them.",
+  "source": "README.md:5",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

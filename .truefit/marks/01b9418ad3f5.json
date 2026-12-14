@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Profile retains sample's full output in a distinct private directory under `$TMPDIR/hostvitals/` and returns `report_path`. Its summary uses those same bytes; progress output is never a second observation.",
+  "source": "README.md:31",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

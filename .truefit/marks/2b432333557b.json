@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "The cause was 2026-10-25's memory pressure: `fseventsd`, a root Process running 13 days at 9.9 GiB, outside every fleet.",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:5",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

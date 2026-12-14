@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "The pure rules cover memory pressure, swap use, a Process's Resident share of host memory, sustained CPU across the actual Window and low volume free space; `hostvitals now --help` derives their thresholds from the same code and documents every field.",
+  "source": "README.md:5",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

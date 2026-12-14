@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Not available to a non-root direct reader or `lsof`; never silently claim otherwise.",
+  "source": "docs/adr/0002-system-observation-sources.md:21",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

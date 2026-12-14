@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "A partial process table is never answered.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

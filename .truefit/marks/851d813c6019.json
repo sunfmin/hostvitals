@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Top and root-only powermetrics run concurrently with the observation Window and are joined even on a mandatory-source failure; their source intervals can differ slightly from CPU and network.",
+  "source": "docs/adr/0007-energy-windows-and-readable-counters.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "`ps` took past its 8-second bound, so every `now` refused, and Guild, which reads its machine only through `now` (ADR-0008), refused every start for over 20 minutes.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:5",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

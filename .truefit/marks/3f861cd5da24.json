@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`hostvitals now` answers within `--seconds` plus `NOW_COLLECTION_SECONDS` (5) seconds: 8 seconds for Guild's `--seconds 3`. The bound is counted from the process's own start, read with libproc's `PROC_PIDTBSDINFO`, so a caller's clock, which also counts a slow start on a crowded host, agrees with it.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

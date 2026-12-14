@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Omitted absolute counters denote already validated fixture deltas; live reads always supply both.",
+  "source": "README.md:55",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

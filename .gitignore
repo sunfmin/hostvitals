@@ -1,3 +1,7 @@
 /target/
 /dist/
 /.afkconvoy-tmp/
+.slimfit/out
+# Coverage the instrumented stand-in writes where a test starts it without
+# LLVM_PROFILE_FILE, under slimfit check.
+*.profraw

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "The cause was Studio64 on 2026-11-15, 11:17–11:40 JST ([sunfmin/control#1083](https://github.com/sunfmin/control/issues/1083)): about 3,058 Processes, many of them iOS Simulator daemons booting for another user, and a load average of 450–550 with the CPU only about 40% busy.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:5",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

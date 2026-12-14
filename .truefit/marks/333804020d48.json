@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Every measurement command samples within one Window and exits, with no daemon, history or authoritative cache.",
+  "source": "docs/adr/0003-observe-only.md:5",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Every CLI read it starts is stopped `NOW_FINISH_MILLISECONDS` (500 ms) before that deadline, the time kept to stop the reads and write the answer.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

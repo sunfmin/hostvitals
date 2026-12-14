@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "This is the operator's **buffer** ruling in [control#56](https://github.com/sunfmin/control/issues/56#issuecomment-6406525515), replacing the issue's original absolute “environment is never read” wording: macOS can include environment bytes in the argument buffer, while `ps` destroys the exact argument boundaries needed to preserve public values and redact entire secret values.",
+  "source": "docs/adr/0003-observe-only.md:9",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

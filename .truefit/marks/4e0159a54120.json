@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Every hostvitals command only observes: none signals, renices, kills, or attaches in order to change a Process.",
+  "source": "docs/adr/0003-observe-only.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

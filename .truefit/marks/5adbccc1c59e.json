@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Per-process `gpu_time_ms` uses root-only powermetrics tasks and its reported elapsed interval; non-root observations skip it with the exact sudo retry line.",
+  "source": "README.md:51",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

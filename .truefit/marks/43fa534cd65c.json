@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "libproc's `proc_listallpids`, which lists every pid in milliseconds without root, only counts them: `hostvitals doctor`'s `ps` check reads the whole table, times it, and when it takes `NOW_COLLECTION_SECONDS` or more names the time and that count.",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:7",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

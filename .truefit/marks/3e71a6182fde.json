@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Rank memory by Resident for both Processes and Apps because it is observable for every user without root.",
+  "source": "docs/adr/0005-windowed-cpu-and-complete-app-totals.md:5",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

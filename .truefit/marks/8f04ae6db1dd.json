@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "It never runs `sudo`, installs a dependency or prompts; a root-only measurement is Skipped with its reason and the line the caller can elect to run.",
+  "source": "docs/adr/0003-observe-only.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`now` reads all-user, process-only `nettop` cumulative byte counters twice with name resolution disabled, then divides their changes by the actual monotonic interval between readings.",
+  "source": "docs/adr/0006-windowed-network-accounting.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

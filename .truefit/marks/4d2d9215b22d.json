@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "GPU utilization reads every accelerator's \"Device Utilization %\" from `ioreg -a -r -c IOAccelerator -d 1`, null rather than zero when a GPU reports none.",
+  "source": "README.md:51",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "It never interprets, returns, logs or keeps any environment entry.",
+  "source": "docs/adr/0003-observe-only.md:9",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

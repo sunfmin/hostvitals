@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "One observer gives every user the same Findings for the same host.",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:5",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

@@ -1,5 +1,6 @@
 [package]
 name = "hostvitals"
+description = "Reads a Mac's CPU, memory, disk and process health without changing anything"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

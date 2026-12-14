@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "hostvitals never runs `sudo` itself; `hostvitals doctor` reports the observation capabilities here and the fixes for anything missing.",
+  "source": "README.md:21",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

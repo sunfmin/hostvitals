@@ -1,0 +1,15 @@
+# The tests slimfit runs in place of cargo's (`slimfit help factorium`), by
+# its Rust preset; `slimfit init` measures them into .slimfit/baseline.json.
+[[suite]]
+name = "rust"
+preset = "rust"
+root = "."
+# The tests drive the stand-in examples/probe-cli, found beside the
+# hostvitals binary they test: built first, into the instrumented test
+# build's own target directory, with its flags.
+build_command = 'eval "$(cargo llvm-cov show-env --export-prefix)" && cargo build --locked --quiet -p hostvitals --example probe-cli'
+
+# The mutants of everything since the base run at promotion, none at a
+# landing (`slimfit help factorium`).
+[check]
+mutants_target = "origin/main"

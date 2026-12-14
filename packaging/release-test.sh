@@ -15,7 +15,7 @@ fixture() {
     mkdir -p "$repo/packaging"
     cp packaging/release.sh "$repo/packaging/"
     cp Cargo.toml Cargo.lock "$repo/"
-    cp -R crates "$repo/"
+    cp -R crates skills "$repo/"
     printf '/target/\n/dist/\n' >"$repo/.gitignore"
     git -C "$repo" init -q
     git -C "$repo" config user.name 'Release Test'
@@ -43,18 +43,8 @@ binaries() {
     binary x86_64-apple-darwin x86_64 "$v"
 }
 
-case "${1:-all}" in
-all)
-    # Exercise every fixture with the overrides inherited in convoy candidate gates.
-    export CARGO_TARGET_DIR="$scratch/inherited-target" DIST="$scratch/inherited-dist"
-    for test in set check build package formula publish; do
-        "$root/packaging/release-test.sh" "$test"
-    done
-    ;;
-publish)
-    fixture
-    binaries
-    run package >/dev/null
+# GitHub's stand-in: a local tap and release directory behind a fake gh.
+github() {
     export RELEASE_TEST_TAP="$scratch/tap.git" RELEASE_TEST_RELEASES="$scratch/releases"
     git init --bare -q "$RELEASE_TEST_TAP"
     git clone -q "$RELEASE_TEST_TAP" "$scratch/tap-seed" 2>/dev/null
@@ -92,25 +82,9 @@ SH
     chmod +x "$scratch/tools/gh"
     export PATH="$scratch/tools:$PATH"
     export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.invalid
-    export RELEASE_TEST_FAIL_TAP=yes
-    refuses publish
-    for file in "hostvitals-$v-macos-arm64.tar.gz" "hostvitals-$v-macos-x86_64.tar.gz" SHA256SUMS hostvitals.rb; do
-        [ -s "$RELEASE_TEST_RELEASES/v$v/$file" ] || fail "release lacks $file before tap push"
-    done
-    unset RELEASE_TEST_FAIL_TAP
-    run publish
-    run formula >"$scratch/expected.rb"
-    git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
-    cmp "$scratch/expected.rb" "$scratch/pushed.rb"
-    before=$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)
-    run publish
-    [ "$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)" = "$before" ] || fail 'retry made a redundant tap commit'
-    cmp "$scratch/expected.rb" "$RELEASE_TEST_RELEASES/v$v/hostvitals.rb"
-    (cd "$RELEASE_TEST_RELEASES/v$v" && shasum -a 256 -c SHA256SUMS)
-    echo 'release test: publish passed'
-    ;;
-build)
-    fixture
+}
+# rustup's stand-in, and a cargo that builds a binary printing the version.
+toolchain() {
     mkdir -p "$scratch/tools"
     export RELEASE_TEST_CARGO
     RELEASE_TEST_CARGO=$(rustup which --toolchain stable cargo)
@@ -140,7 +114,43 @@ printf '#include <stdio.h>\nint main(void) { puts("hostvitals %s"); return 0; }\
     clang -arch "$architecture" -x c - -o "target/$target/release/hostvitals"
 SH
     chmod +x "$scratch/tools/"*
-    export PATH="$scratch/tools:$PATH" CARGO_TARGET_DIR="$scratch/ignored-target"
+    export PATH="$scratch/tools:$PATH"
+}
+
+case "${1:-all}" in
+all)
+    # Exercise every fixture with the overrides inherited in convoy candidate gates.
+    export CARGO_TARGET_DIR="$scratch/inherited-target" DIST="$scratch/inherited-dist"
+    for test in set check build package formula desc publish cut; do
+        "$root/packaging/release-test.sh" "$test"
+    done
+    ;;
+publish)
+    fixture
+    binaries
+    run package >/dev/null
+    github
+    export RELEASE_TEST_FAIL_TAP=yes
+    refuses publish
+    for file in "hostvitals-$v-macos-arm64.tar.gz" "hostvitals-$v-macos-x86_64.tar.gz" SHA256SUMS hostvitals.rb; do
+        [ -s "$RELEASE_TEST_RELEASES/v$v/$file" ] || fail "release lacks $file before tap push"
+    done
+    unset RELEASE_TEST_FAIL_TAP
+    run publish
+    run formula >"$scratch/expected.rb"
+    git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
+    cmp "$scratch/expected.rb" "$scratch/pushed.rb"
+    before=$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)
+    run publish
+    [ "$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)" = "$before" ] || fail 'retry made a redundant tap commit'
+    cmp "$scratch/expected.rb" "$RELEASE_TEST_RELEASES/v$v/hostvitals.rb"
+    (cd "$RELEASE_TEST_RELEASES/v$v" && shasum -a 256 -c SHA256SUMS)
+    echo 'release test: publish passed'
+    ;;
+build)
+    fixture
+    toolchain
+    export CARGO_TARGET_DIR="$scratch/ignored-target"
     export RELEASE_TEST_NO_INTEL=yes
     refuses doctor
     grep -q 'rustup target add --toolchain stable x86_64-apple-darwin' "$scratch/output"
@@ -212,6 +222,13 @@ formula = Hostvitals.new
 raise 'root caveat' unless formula.caveats.include?('root') && formula.caveats.include?('skipped')
 formula.instance_eval(&Hostvitals.release_test)
 RUBY
+    [ "$(grep -c '^  # audience: agent$' "$scratch/hostvitals.rb")" = 1 ] || fail 'formula lacks one audience marker beside the skill'
+    [ "$(sed -n 2p "$scratch/hostvitals.rb")" = '  # audience: agent' ] || fail 'the audience marker is not the first line in the class'
+    grep -qF "desc \"$(run desc)\"" "$scratch/hostvitals.rb" || fail "formula desc is not Cargo.toml's description"
+    rm -r "$repo/skills"
+    run formula >"$scratch/no-skill.rb"
+    ! grep -q 'audience' "$scratch/no-skill.rb" || fail 'formula marked for agents without a skill'
+    ruby -c "$scratch/no-skill.rb" >/dev/null
     echo 'release test: formula passed'
     ;;
 package)
@@ -243,6 +260,70 @@ package)
     run package >/dev/null
     echo 'release test: package passed'
     ;;
+desc)
+    fixture
+    binaries
+    run package >/dev/null
+    manifest="$repo/crates/cli/Cargo.toml"
+    cp "$manifest" "$scratch/manifest"
+    describe() {
+        cp "$scratch/manifest" "$manifest"
+        if [ "$#" -gt 0 ]; then
+            sed -i.bak "s/^description = .*/description = \"$1\"/" "$manifest"
+        else
+            sed -i.bak '/^description = /d' "$manifest"
+        fi
+        rm "$manifest.bak"
+    }
+    # Each bad form is refused by the dry run, naming the rule it breaks.
+    for case in \
+        '|empty' \
+        "$(printf 'x%.0s' $(seq 81))|over 80 characters" \
+        "Hostvitals reads a Mac|starts with the tool's name" \
+        "The x binary: parses a command|'binary' or 'parses a command'" \
+        'Reads things by how it parses a command|parses a command' \
+        'Reads a Mac.|ends with a period'; do
+        describe "${case%%|*}"
+        [ -n "${case%%|*}" ] || describe
+        refuses formula
+        grep -qF "${case#*|}" "$scratch/output" || fail "'${case%%|*}' refused without naming its rule: $(cat "$scratch/output")"
+        refuses desc
+    done
+    describe "$(printf 'x%.0s' $(seq 80))"
+    run desc >/dev/null
+    describe "Reads a Mac's CPU, memory, disk and process health without changing anything"
+    [ "$(run desc)" = "Reads a Mac's CPU, memory, disk and process health without changing anything" ]
+    run formula >/dev/null
+    echo 'release test: desc passed'
+    ;;
+cut)
+    fixture
+    git -C "$repo" tag -d "v$v" >/dev/null
+    git init --bare -q "$scratch/origin.git"
+    git -C "$repo" remote add origin "$scratch/origin.git"
+    git -C "$repo" push -q origin HEAD
+    toolchain
+    github
+    export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.invalid
+    export RELEASE_TEST_VERSION=9.8.7
+    refuses cut 9.8.7
+    export RELEASE_TEST_FAIL_TAP=yes
+    refuses cut v9.8.7
+    [ -z "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7)" ] || fail 'a failed cut left its tag on origin'
+    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'a failed cut left its tag here'
+    unset RELEASE_TEST_FAIL_TAP
+    git -C "$repo" reset -q --hard HEAD~1
+    run cut v9.8.7 >/dev/null
+    head=$(git -C "$repo" rev-parse HEAD)
+    [ "$(git -C "$repo" log -1 --format=%s)" = 'hostvitals 9.8.7' ] || fail 'the cut did not commit its version'
+    [ "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7 | cut -f1)" = "$head" ] || fail "origin's v9.8.7 is not the cut's commit"
+    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'the cut left a local tag for factorium to trip on'
+    git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
+    grep -q '^  version "9.8.7"$' "$scratch/pushed.rb" || fail 'the tap lacks 9.8.7'
+    grep -qx '  # audience: agent' "$scratch/pushed.rb" || fail 'the tap formula lacks its audience marker'
+    [ -s "$RELEASE_TEST_RELEASES/v9.8.7/hostvitals-9.8.7-macos-arm64.tar.gz" ] || fail 'the release lacks its archive'
+    echo 'release test: cut passed'
+    ;;
 check)
     fixture
     refuses check v9.9.9
@@ -270,5 +351,5 @@ set)
     [ "$(run version)" = 7.8.9 ] || fail 'invalid version changed manifest'
     echo 'release test: set passed'
     ;;
-*) fail 'usage: release-test.sh set|check|build|package|formula|publish' ;;
+*) fail 'usage: release-test.sh set|check|build|package|formula|desc|publish|cut' ;;
 esac

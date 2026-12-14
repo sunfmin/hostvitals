@@ -3,11 +3,8 @@
     "local_refs": 1
   },
   "docs/agents/afkconvoy.md": {
-    "bytes": 3626,
-    "paragraph": 1048,
     "pointers": [
-      "ADR-0064",
-      "ADR-0067"
+      "ADR-0064"
     ]
   }
 }

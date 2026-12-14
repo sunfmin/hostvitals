@@ -164,6 +164,25 @@ fn inventory_requests_kernel_process_names_instead_of_mutable_titles() {
 }
 
 #[test]
+fn inventory_reads_nobodys_negative_uid_as_the_kernel_stores_it() {
+    // macOS ps prints uid_t signed: nobody (4294967294) is -2.
+    let rows = format!(
+        "{}588 1 -2 nobody 1:21.59 1040 Sat Dec  5 02:12:12 2026 distnoted\n",
+        row(1572, 501, "0:04.55", 68, "wmexternal")
+    );
+    let lab = Lab::new(rows.clone(), rows);
+    lab.process(1572, 1572);
+    lab.process(588, 588);
+    let answer = lab.answer();
+    let names: Vec<_> = answer["processes"]
+        .as_array()
+        .map(|ps| ps.iter().map(|p| p["name"].clone()).collect())
+        .unwrap_or_default();
+    assert_eq!(names.len(), 2, "{answer}");
+    assert!(names.contains(&json!("distnoted")), "{answer}");
+}
+
+#[test]
 fn disk_reports_directional_host_rates_using_its_actual_interval() {
     let rows = row(1, 501, "0:00.00", 1, "/one");
     let lab = Lab::new(rows.clone(), rows);

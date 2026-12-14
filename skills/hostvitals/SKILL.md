@@ -1,6 +1,6 @@
 ---
 name: hostvitals
-description: Observes a Mac's CPU, memory, disk activity, network and energy, and profiles a process. Use for "what's using my CPU / memory / network", "why is my Mac slow / hot / fans loud", "profile PID", or "what's using my battery". Read-only observation; excludes downloads, speed tests and disk-space cleanup.
+description: Use when asked what is using a Mac's CPU, memory, disk, network or battery, why the Mac is slow, hot or its fans loud, or to profile a process ("profile PID"). Observes them read-only; not for downloads, speed tests or disk-space cleanup.
 ---
 
 # hostvitals

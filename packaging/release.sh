@@ -6,15 +6,22 @@
 #   doctor           check this Mac's stable Rust targets and ability to run both
 #                    Mac architectures; report missing prerequisites with fixes
 #   check <tag>      require v<version> at HEAD, with a clean checkout
-#   build            build both macOS binaries on stable, at the clean tag
+#   build            check the desc and the skill's when, then build both
+#                    macOS binaries on stable, at the clean tag
 #   package          check both binaries' arch and --version, then archive them
 #   desc             check the formula's desc, Cargo.toml's description of
 #                    the hostvitals crate, its one home, and print it
+#   when             check the skill's description, skills/hostvitals/SKILL.md
+#                    its one home, which must begin `Use when`, and print it
 #   formula          generate a Homebrew formula from the archives on stdout,
-#                    publishing nothing: the release's dry run. It refuses a
-#                    desc that breaks a rule of `desc`'s, and marks the formula
-#                    `# audience: agent` exactly when skills/hostvitals/SKILL.md
-#                    exists
+#                    publishing nothing. It refuses a desc that breaks a rule
+#                    of `desc`'s, and exactly when skills/hostvitals/SKILL.md
+#                    exists marks the formula `# audience: agent` and copies
+#                    the skill's description as `# agent-when:`, refusing one
+#                    that breaks `when`'s rule
+#   dry-run <vX.Y.Z> the formula at that version, from no archives, their
+#                    sha256 left as @SHA256@: what to run after changing the
+#                    desc or the skill's description
 #   release          upload archives, checksums and generated formula to GitHub
 #   tap              generate and push Formula/hostvitals.rb to sunfmin/tap
 #   publish          release, then tap; safe to retry after a partial failure
@@ -124,13 +131,76 @@ desc() {
     printf '%s\n' "$said"
 }
 
-# The formula's marker, a line of its own after the class line, when the
-# repo holds an agent skill; nothing otherwise.
+SKILL=skills/$NAME/SKILL.md
+
+# When an agent should reach for the tool: the skill's description, refused
+# unless it begins `Use when`, the sentence the 80 characters of a desc
+# cannot hold.
+when() {
+    said=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 && sub(/^description: */, "") { print; exit }' "$ROOT/$SKILL")
+    case "$said" in
+    "Use when "*) printf '%s\n' "$said" ;;
+    *)
+        echo "release: $SKILL's description does not begin 'Use when', when an agent should reach for the tool: write it so" >&2
+        exit 1
+        ;;
+    esac
+}
+
+# The formula's markers, the first lines inside its class, when the repo
+# holds an agent skill; nothing otherwise.
 audience() {
-    if [ -f "$ROOT/skills/$NAME/SKILL.md" ]; then
-        printf '\n  # audience: agent'
+    if [ -f "$ROOT/$SKILL" ]; then
+        said=$(when)
+        printf '\n  # audience: agent\n  # agent-when: %s' "$said"
     fi
 }
+
+# The formula at version $1, each archive's sha256 read by $2 <arch>.
+formula() {
+    desc=$(desc)
+    marks=$(audience)
+    base=https://github.com/$REPO/releases/download/v$1
+    cat <<FORMULA
+class Hostvitals < Formula$marks
+  desc "$desc"
+  homepage "https://github.com/$REPO"
+  version "$1"
+  license "MIT"
+
+  depends_on :macos
+
+  on_arm do
+    url "$base/$NAME-$1-macos-arm64.tar.gz"
+    sha256 "$($2 arm64)"
+  end
+  on_intel do
+    url "$base/$NAME-$1-macos-x86_64.tar.gz"
+    sha256 "$($2 x86_64)"
+  end
+
+  def install
+    bin.install "hostvitals"
+  end
+
+  def caveats
+    <<~EOS
+      Some measurements need root and are skipped without it.
+      hostvitals never runs sudo itself; skipped measurements name the command
+      you can choose to run. Start with \`hostvitals --help\`, then
+      \`hostvitals doctor\` to check this Mac's observation capabilities.
+    EOS
+  end
+
+  test do
+    assert_equal "hostvitals #{version}", shell_output("#{bin}/hostvitals --version").strip
+  end
+end
+FORMULA
+}
+
+archived_sha() { shasum -a 256 "$DIST/$(archive "$1")" | cut -d' ' -f1; }
+placeholder_sha() { echo @SHA256@; }
 
 archive() {
     echo "$NAME-$(version)-macos-$1.tar.gz"
@@ -227,6 +297,9 @@ doctor)
     echo 'release: this Mac builds and runs both macOS architectures'
     ;;
 build)
+    stable
+    desc >/dev/null
+    [ ! -f "$ROOT/$SKILL" ] || when >/dev/null
     doctor
     check_tag "v$(version)"
     for architecture in $ARCHES; do
@@ -249,47 +322,22 @@ desc)
     stable
     desc
     ;;
+when)
+    when
+    ;;
 formula)
     stable
-    desc=$(desc)
+    desc >/dev/null
+    [ ! -f "$ROOT/$SKILL" ] || when >/dev/null
     need_archives
-    base=https://github.com/$REPO/releases/download/v$(version)
-    cat <<FORMULA
-class Hostvitals < Formula$(audience)
-  desc "$desc"
-  homepage "https://github.com/$REPO"
-  version "$(version)"
-  license "MIT"
-
-  depends_on :macos
-
-  on_arm do
-    url "$base/$(archive arm64)"
-    sha256 "$(shasum -a 256 "$DIST/$(archive arm64)" | cut -d' ' -f1)"
-  end
-  on_intel do
-    url "$base/$(archive x86_64)"
-    sha256 "$(shasum -a 256 "$DIST/$(archive x86_64)" | cut -d' ' -f1)"
-  end
-
-  def install
-    bin.install "hostvitals"
-  end
-
-  def caveats
-    <<~EOS
-      Some measurements need root and are skipped without it.
-      hostvitals never runs sudo itself; skipped measurements name the command
-      you can choose to run. Start with \`hostvitals --help\`, then
-      \`hostvitals doctor\` to check this Mac's observation capabilities.
-    EOS
-  end
-
-  test do
-    assert_equal "hostvitals #{version}", shell_output("#{bin}/hostvitals --version").strip
-  end
-end
-FORMULA
+    formula "$(version)" archived_sha
+    ;;
+dry-run)
+    tag=${2:?usage: release.sh dry-run <vX.Y.Z>}
+    stable
+    desc >/dev/null
+    [ ! -f "$ROOT/$SKILL" ] || when >/dev/null
+    formula "${tag#v}" placeholder_sha
     ;;
 release)
     stable
@@ -338,6 +386,7 @@ cut)
         echo "release: cut takes vX.Y.Z on a clean checkout, as factorium gives it: packaging/release.sh cut v1.2.3" >&2
         exit 2
     fi
+    "$SCRIPT" dry-run "$tag" >/dev/null
     "$SCRIPT" set "$to"
     git commit --quiet -m "$NAME $to" Cargo.toml Cargo.lock
     git tag "$tag"

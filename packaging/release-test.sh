@@ -121,7 +121,7 @@ case "${1:-all}" in
 all)
     # Exercise every fixture with the overrides inherited in convoy candidate gates.
     export CARGO_TARGET_DIR="$scratch/inherited-target" DIST="$scratch/inherited-dist"
-    for test in set check build package formula desc publish cut; do
+    for test in set check build package formula desc when dry-run publish cut; do
         "$root/packaging/release-test.sh" "$test"
     done
     ;;
@@ -224,10 +224,11 @@ formula.instance_eval(&Hostvitals.release_test)
 RUBY
     [ "$(grep -c '^  # audience: agent$' "$scratch/hostvitals.rb")" = 1 ] || fail 'formula lacks one audience marker beside the skill'
     [ "$(sed -n 2p "$scratch/hostvitals.rb")" = '  # audience: agent' ] || fail 'the audience marker is not the first line in the class'
+    [ "$(sed -n 3p "$scratch/hostvitals.rb")" = "  # agent-when: $(run when)" ] || fail "the agent-when line is not the skill's description, after the audience marker"
     grep -qF "desc \"$(run desc)\"" "$scratch/hostvitals.rb" || fail "formula desc is not Cargo.toml's description"
     rm -r "$repo/skills"
     run formula >"$scratch/no-skill.rb"
-    ! grep -q 'audience' "$scratch/no-skill.rb" || fail 'formula marked for agents without a skill'
+    ! grep -q 'audience\|agent-when' "$scratch/no-skill.rb" || fail 'formula marked for agents without a skill'
     ruby -c "$scratch/no-skill.rb" >/dev/null
     echo 'release test: formula passed'
     ;;
@@ -288,6 +289,7 @@ desc)
         refuses formula
         grep -qF "${case#*|}" "$scratch/output" || fail "'${case%%|*}' refused without naming its rule: $(cat "$scratch/output")"
         refuses desc
+        refuses dry-run v9.8.7
     done
     describe "$(printf 'x%.0s' $(seq 80))"
     run desc >/dev/null
@@ -295,6 +297,36 @@ desc)
     [ "$(run desc)" = "Reads a Mac's CPU, memory, disk and process health without changing anything" ]
     run formula >/dev/null
     echo 'release test: desc passed'
+    ;;
+when)
+    fixture
+    binaries
+    run package >/dev/null
+    skill="$repo/skills/hostvitals/SKILL.md"
+    sed -i.bak 's/^description: Use when /description: Observes things; use when /' "$skill"
+    rm "$skill.bak"
+    for command in when formula 'dry-run v9.8.7'; do
+        # shellcheck disable=SC2086 # the command's words
+        refuses $command
+        grep -qF "skills/hostvitals/SKILL.md's description does not begin 'Use when'" "$scratch/output" || fail "$command refused without naming the rule: $(cat "$scratch/output")"
+    done
+    # A cut refuses it before it commits, tags or builds anything.
+    git -C "$repo" commit -qam 'No when'
+    head=$(git -C "$repo" rev-parse HEAD)
+    refuses cut v9.8.7
+    [ "$(git -C "$repo" rev-parse HEAD)" = "$head" ] || fail 'a cut refused for its when committed first'
+    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'a cut refused for its when tagged first'
+    echo 'release test: when passed'
+    ;;
+dry-run)
+    fixture
+    run dry-run v9.8.7 >"$scratch/dry.rb"
+    [ ! -e "$repo/dist" ] || fail 'the dry run made archives'
+    ruby -c "$scratch/dry.rb" >/dev/null
+    grep -q '^  version "9.8.7"$' "$scratch/dry.rb" || fail 'the dry run is not at its version'
+    [ "$(grep -c '^    sha256 "@SHA256@"$' "$scratch/dry.rb")" = 2 ] || fail 'the dry run does not leave both sha256 as @SHA256@'
+    [ "$(sed -n 2,3p "$scratch/dry.rb")" = "$(printf '  # audience: agent\n  # agent-when: %s' "$(run when)")" ] || fail 'the dry run lacks the agent markers'
+    echo 'release test: dry-run passed'
     ;;
 cut)
     fixture
@@ -351,5 +383,5 @@ set)
     [ "$(run version)" = 7.8.9 ] || fail 'invalid version changed manifest'
     echo 'release test: set passed'
     ;;
-*) fail 'usage: release-test.sh set|check|build|package|formula|desc|publish|cut' ;;
+*) fail 'usage: release-test.sh set|check|build|package|formula|desc|when|dry-run|publish|cut' ;;
 esac

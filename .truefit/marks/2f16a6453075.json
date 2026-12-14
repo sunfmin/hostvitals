@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "This is the operator's **buffer** ruling in [sunfmin/control#56](https://github.com/sunfmin/control/issues/56#issuecomment-6406525515), replacing the original absolute “environment is never read” wording: macOS can include environment bytes in the argument buffer, while `ps` destroys the exact argument boundaries needed to preserve public values and redact entire secret values.",
+  "source": "docs/adr/0003-observe-only.md:11",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

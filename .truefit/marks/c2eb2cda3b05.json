@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "It looks only at the fleet's own workers, and an external CLI every ten seconds per fleet costs too much.",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:19",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

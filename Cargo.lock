@@ -360,7 +360,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hostvitals"
-version = "0.1.5"
+version = "0.1.14"
 dependencies = [
  "agent-help",
  "clap",
@@ -372,7 +372,7 @@ dependencies = [
 
 [[package]]
 name = "hostvitals-policy"
-version = "0.1.5"
+version = "0.1.14"
 dependencies = [
  "flux-alloc 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
  "flux-core 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",

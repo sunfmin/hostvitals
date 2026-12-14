@@ -1,6 +1,6 @@
 {
   "README.md": {
-    "bytes": 17526,
+    "bytes": 17507,
     "measurements": 3,
     "paragraph": 1296,
     "pointers": [
@@ -59,9 +59,5 @@
       "ADR-0064",
       "ADR-0067"
     ]
-  },
-  "docs/verification/profile-ended-process.md": {
-    "local_refs": 2,
-    "rehome": 4476
   }
 }

@@ -32,7 +32,7 @@ Profile retains sample's full output in a distinct private directory under `$TMP
 
 The gate checks the actual pure Profile parser with Flux; it drains its stack in its own function, past a Flux checker defect ([ADR-0010](docs/adr/0010-profile-drains-its-stack-in-its-own-function.md)).
 
-The [live ended-Process regression](docs/verification/profile-ended-process.md) coordinates its target's lifetime with sample's collection announcement, including a delayed observer launch. It verifies useful samples, the summary of the retained report and private permissions through the real binary.
+The live ended-Process test in `crates/cli/tests/profile.rs` coordinates its target's lifetime with sample's collection announcement, including a delayed observer launch. It verifies useful samples, the summary of the retained report and private permissions through the real binary.
 
 Memory reads `vmmap -summary`, a wide non-coalesced region report, and `footprint`'s bytes-format total. Each section is available or explicitly skipped with a reason and retry command; an inaccessible vmmap never hides a readable Footprint. Largest regions follow vmmap's dirty-plus-swapped size ranking. Reports are sequential observations, and vmmap's rounded sizes retain their reported precision after conversion to bytes. Pure parser tests use captured Apple reports plus synthetic swapped, IOKit and IOSurface regions. They cover malformed and truncated reports, checked size arithmetic, clean memory, malloc zones and ranking.
 

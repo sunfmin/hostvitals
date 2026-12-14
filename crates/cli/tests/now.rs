@@ -372,12 +372,12 @@ fn process_disk_uses_two_readings_and_ranks_complete_apps_by_window_writes() {
     let a = lab.answer();
     assert_eq!(a["processes"][0]["disk"]["read_bytes"], 50);
     assert_eq!(a["processes"][0]["disk"]["written_bytes"], 600);
-    assert!(
-        a["processes"][0]["disk"]["window_seconds"]
-            .as_f64()
-            .unwrap()
-            >= 1.0
-    );
+    // Measured between the two rusage readings; the first is taken beside the wait, so a
+    // slow first ps may leave it under --seconds (ADR 0009).
+    let disk_window = a["processes"][0]["disk"]["window_seconds"]
+        .as_f64()
+        .unwrap();
+    assert!(disk_window > 0.0 && disk_window != 1.0, "{disk_window}");
     assert_eq!(a["processes"][0]["footprint_bytes"], 3000);
     assert_eq!(a["processes"][4]["disk"]["written_bytes"], Value::Null);
     assert_eq!(a["rankings"]["processes_by_disk_written"][0]["pid"], 11);

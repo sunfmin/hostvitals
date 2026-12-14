@@ -256,14 +256,13 @@ fn disk_invalid_inventories_and_source_failures_skip_host_without_losing_other_m
                     && s["fix"].as_str().unwrap().contains("hostvitals doctor"))
         );
     }
-    for state in [
-        json!({"exit_code":77,"stderr":"denied"}),
-        json!({"stdout":"x".repeat(32*1024*1024+1)}),
-    ] {
+    // A failed ioreg skips host.disk; an oversized one fails in the same capture,
+    // whose limit is tested once for every tool.
+    {
         let rows = row(1, 501, "0:00.00", 1, "/one");
         let lab = Lab::new(rows.clone(), rows);
         lab.process(1, 1);
-        lab.write("ioreg", state);
+        lab.write("ioreg", json!({"exit_code":77,"stderr":"denied"}));
         let a = lab.answer();
         assert!(a["host"]["disk"]["window_seconds"].is_null());
         assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());

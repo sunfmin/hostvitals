@@ -54,11 +54,7 @@ fn parse(text: &str) -> Result<BTreeMap<u32, SnapshotProcess>, String> {
             let p = SnapshotProcess {
                 pid: fields[0].parse().map_err(|_| "invalid pid")?,
                 parent_pid: fields[1].parse().map_err(|_| "invalid parent pid")?,
-                // ps prints uid_t as signed: nobody's 4294967294 is -2.
-                uid: fields[2]
-                    .parse::<i32>()
-                    .map(|uid| uid as u32)
-                    .map_err(|_| "invalid uid")?,
+                uid: uid(fields[2]).ok_or("invalid uid")?,
                 user: fields[3].into(),
                 cpu_hundredths: cpu_time(fields[4]).ok_or("invalid cumulative CPU time")?,
                 resident_bytes: fields[5]
@@ -90,6 +86,15 @@ fn parse(text: &str) -> Result<BTreeMap<u32, SnapshotProcess>, String> {
         return Err("ps returned no processes; run hostvitals doctor && hostvitals now".into());
     }
     Ok(processes)
+}
+// ps prints uid_t signed: nobody, 4294967294 to the kernel, is -2.
+fn uid(text: &str) -> Option<u32> {
+    text.parse::<u32>().ok().or_else(|| {
+        text.parse::<i32>()
+            .ok()
+            .filter(|n| *n < 0)
+            .map(|n| n as u32)
+    })
 }
 // ps emits [[days-]hours:]minutes:seconds.hundredths, with unbounded minutes.
 fn cpu_time(text: &str) -> Option<u64> {

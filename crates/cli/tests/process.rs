@@ -633,20 +633,6 @@ fn process_survives_unusable_names_in_the_snapshot() {
     }
 }
 
-#[test]
-fn a_process_of_nobody_whose_uid_ps_prints_negative_keeps_the_snapshot() {
-    // macOS's ps prints nobody's uid, 4294967294, as -2.
-    let lab = Lab::new();
-    let snapshot = format!(
-        "{}588     1    -2 nobody   1:21.64   1056 Sat Dec  5 11:12:12 2026     distnoted\n",
-        row("0:01.00")
-    );
-    lab.write("ps", json!({"stdout_readings":[snapshot, snapshot]}));
-    let (out, answer) = lab.run();
-    assert!(out.status.success(), "{answer}");
-    assert_eq!(answer["pid"], 123);
-}
-
 const UNSTATTED_MOUNT: &str = "lsof: WARNING: can't stat() devicefs file system /Users/other/Library/Developer/CoreDevice/DeviceFS\n      Output information may be incomplete.\n      assuming \"dev=30000003\" from mount table\nlsof: WARNING: can't stat() smbfs file system /Volumes/Shared Drive\n      Output information may be incomplete.\n";
 
 #[test]

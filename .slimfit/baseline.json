@@ -113,6 +113,12 @@
       "test": "hostvitals::now::disk_help_describes_measurements_completeness_ranking_and_the_authoritative_threshold",
       "hash": "6cc44ebca33a0b59",
       "reason": "It checks now's help on disk and volumes; memory's help test checks memory's. No assertion maps across commands"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::profile::live_ended_process_retains_the_same_report_that_was_summarized",
+      "hash": "597d75f2c1a46be8",
+      "reason": "It drives the real /usr/bin/sample on a real process that ends inside the window and checks the retained report against the answer and its 0600/0700 modes; the fixture test reads stand-in reports, so none of its assertions maps"
     }
   ],
   "kept_spans": [

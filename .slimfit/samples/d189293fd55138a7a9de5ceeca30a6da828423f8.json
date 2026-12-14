@@ -1,0 +1,13 @@
+{
+  "tip": "d189293fd55138a7a9de5ceeca30a6da828423f8",
+  "from": "889584a1af9b01d56f6581d7714ec05ed426bb61",
+  "pool": 1,
+  "drawn": {
+    "rust": [
+      {
+        "name": "crates/cli/src/now.rs:185:5: replace answer -> Result<Answer, String> with Ok(Default::default())",
+        "outcome": "unviable"
+      }
+    ]
+  }
+}

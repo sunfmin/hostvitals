@@ -1,0 +1,16 @@
+{
+  "tree": "c5cb59f561940d0e26a192f6d7b4f511e8ea51c3+5860b8e0cfc7bcd2",
+  "picker": "codex:01a2747b-e517-7031-9579-406f7a30d468:default",
+  "author": "claude-code:bcd8a6a0-bf43-5eca-8db3-6d286ea9e469:opus",
+  "picks": {
+    "rust": [
+      {
+        "name": "crates/cli/src/tools/ps.rs:95:28: replace < with <= in uid",
+        "why": "This accepts `-0` as UID 0, and the inventory test only exercises `-2` in the signed fallback.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 10
+}

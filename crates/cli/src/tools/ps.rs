@@ -127,3 +127,21 @@ fn cpu_time(text: &str) -> Option<u64> {
         .checked_mul(100)?
         .checked_add(fraction)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::parse;
+
+    fn line(uid: &str) -> String {
+        format!("588 1 {uid} nobody 1:21.59 1040 Sat Dec  5 02:12:12 2026 distnoted\n")
+    }
+
+    #[test]
+    fn a_negative_uid_is_read_as_the_kernel_stores_it_and_minus_zero_is_refused() {
+        assert_eq!(parse(&line("-2")).unwrap()[&588].uid, 4294967294);
+        let Err(refused) = parse(&line("-0")) else {
+            panic!("-0 read as a uid")
+        };
+        assert!(refused.contains("invalid uid"), "{refused}");
+    }
+}

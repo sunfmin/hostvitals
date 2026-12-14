@@ -2,9 +2,6 @@
   "crates/policy/tests/flux_call_graph.rs": {
     "local_refs": 1
   },
-  "docs/adr/0006-windowed-network-accounting.md": {
-    "paragraph": 760
-  },
   "docs/adr/0007-energy-windows-and-readable-counters.md": {
     "paragraph": 924
   },

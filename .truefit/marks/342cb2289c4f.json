@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "In the MIR the first loop's exits meet in a block holding only `StorageDead` and a `goto` to the second loop's header, which it dominates.",
+  "source": "docs/adr/0010-profile-drains-its-stack-in-its-own-function.md:21",
+  "why": "It describes the Flux checker's internals behind ADR 0010's decision, not a promise of hostvitals; ADR 0010's promise is that the drain stays in its own function, which ./verify.sh profile checks"
+}

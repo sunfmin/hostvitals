@@ -30,7 +30,7 @@ The effect crate owns native reads, CLI execution and JSON. The policy crate has
 
 Profile retains sample's full output in a distinct private directory under `$TMPDIR/hostvitals/` and returns `report_path`. Its summary uses those same bytes; progress output is never a second observation. Reports are owner-only (0600) inside owner-only directories (0700), remain readable after exit, and may be purged by macOS. Remove the returned report's containing profile directory when finished. Other commands, including doctor, save no reports. `hostvitals profile --help` documents every JSON key, ranking semantics, partial results and collection limits.
 
-The gate checks the actual pure Profile parser and its [counted-call-graph regressions](docs/verification/flux-loop-joins.md). That note records the loop-join defect of the Flux checker it was found with and the verified helper extraction used by the parser; runtime tests and Flux share the product source.
+The gate checks the actual pure Profile parser with Flux; it drains its stack in its own function, past a Flux checker defect ([ADR-0010](docs/adr/0010-profile-drains-its-stack-in-its-own-function.md)).
 
 The [live ended-Process regression](docs/verification/profile-ended-process.md) coordinates its target's lifetime with sample's collection announcement, including a delayed observer launch. It verifies useful samples, the summary of the retained report and private permissions through the real binary.
 

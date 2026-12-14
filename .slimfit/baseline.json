@@ -143,6 +143,15 @@
       "seconds": 1.471,
       "suite_seconds": 20.74,
       "reason": "Its time is a real process exec'd with an empty argv[0], read by the real KERN_PROCARGS2 over process's shortest Window of one second; a fixture buffer is what the fixture tests already check, so a cheaper version would not read the real kernel layout"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::live_native_argv_keeps_boundaries_withholds_environment_and_reads_real_open_file",
+      "kind": "slow-test",
+      "hash": "20617ca625dc4019",
+      "seconds": 1.4500000000000002,
+      "suite_seconds": 20.74,
+      "reason": "Its time is a real process with real arguments, environment and an open file, read by KERN_PROCARGS2, rusage, libproc and lsof over process's shortest Window of one second; only the live host shows the native layouts and lsof's real output"
     }
   ],
   "kept_spans": [

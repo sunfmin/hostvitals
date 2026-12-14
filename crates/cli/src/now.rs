@@ -214,7 +214,12 @@ pub fn answer(source: &Source, seconds: NonZeroU64, top: NonZeroUsize) -> Result
         let tables = before_worker
             .join()
             .unwrap_or_else(|_| Err("process table reader failed".into()))
-            .and_then(|before| Ok((before, table(source, host_after.euid, false)?)));
+            .and_then(|before| {
+                // A slow first table moves the Window's end with it: never shortened.
+                let rest = Duration::from_secs(seconds.get()).saturating_sub(before.at.elapsed());
+                crate::tools::wait_within_bound(rest).map_err(|reason| format!("ps: {reason}"))?;
+                Ok((before, table(source, host_after.euid, false)?))
+            });
         let (network_before, network_after, network_seconds) = network_worker
             .join()
             .unwrap_or_else(|_| failed_window("network reader failed"));

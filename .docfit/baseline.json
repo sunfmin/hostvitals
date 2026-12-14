@@ -2,11 +2,6 @@
   "crates/policy/tests/flux_call_graph.rs": {
     "local_refs": 1
   },
-  "docs/adr/0002-system-observation-sources.md": {
-    "bytes": 7484,
-    "local_refs": 3,
-    "paragraph": 807
-  },
   "docs/adr/0003-observe-only.md": {
     "local_refs": 2,
     "paragraph": 870

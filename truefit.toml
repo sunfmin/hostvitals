@@ -171,38 +171,32 @@ check = ["test unreadable_or_unknown_memory_pressure_is_missing_with_its_reason_
 [[promise]]
 name = "procargs-parsed-through-argc-redacted"
 says = "parsed only through argc and redacted before leaving the native reader"
-source = "docs/adr/0002-system-observation-sources.md:18"
+source = "docs/adr/0002-system-observation-sources.md:17"
 check = ["test live_native_argv_keeps_boundaries_withholds_environment_and_reads_real_open_file, live_empty_argv_zero_never_causes_environment_to_be_parsed_as_an_argument"]
 
 [[promise]]
 name = "ps-never-reconstructs-argv"
 says = "`ps` command text loses argument boundaries and is never used to reconstruct argv"
-source = "docs/adr/0002-system-observation-sources.md:18"
+source = "docs/adr/0002-system-observation-sources.md:17"
 check = ["test live_native_argv_keeps_boundaries_withholds_environment_and_reads_real_open_file"]
 
 [[promise]]
 name = "fs-usage-diagnostics-skip-report"
 says = "event-loss/collector diagnostics skip the report"
-source = "docs/adr/0002-system-observation-sources.md:20"
+source = "docs/adr/0002-system-observation-sources.md:19"
 check = ["test root_collects_read_and_write_paths_with_spaces_and_exact_requested_bytes, malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_readings"]
 
 [[promise]]
 name = "root-files-never-claimed"
 says = "never silently claim otherwise"
-source = "docs/adr/0002-system-observation-sources.md:21"
+source = "docs/adr/0002-system-observation-sources.md:20"
 check = ["test other_users_are_ps_only_and_every_skip_gives_the_root_line"]
 
 [[promise]]
 name = "disk-never-sums-descendants"
 says = "descendant APFS/container/volume Statistics are never added"
-source = "docs/adr/0002-system-observation-sources.md:25"
+source = "docs/adr/0002-system-observation-sources.md:9"
 check = ["test disk_never_sums_descendant_statistics"]
-
-[[promise]]
-name = "diskreap-never-executed"
-says = "The suggestion remains `diskreap scan`, never an action hostvitals executes"
-source = "docs/adr/0002-system-observation-sources.md:29"
-check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap"]
 
 [[promise]]
 name = "commands-only-observe"

@@ -2,6 +2,11 @@
 # (`agent-cli help gate`).
 [gate]
 fast = "./gate.sh"
+# `factorium worker gate` took 67s with target/ and Flux's build directory
+# warm, at factorium's load 143 falling to 89 (% of the 18 cores), on
+# 2026-12-14. Not timed cold: afkconvoy held it to 3600s for a cold cargo
+# build and a cold Flux run. 1200 is well over the warm run, and within
+# hold_bound (1800s); time it cold and set it to twice that, never under 600.
 fast_limit = 1200
 # Records a command rewrites whole: on a merge conflict take either side and
 # run it again.

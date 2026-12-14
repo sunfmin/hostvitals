@@ -1,0 +1,6 @@
+{
+  "kind": "model-owed",
+  "mark": "not",
+  "summary": "1 promises of what runs at once or out of order are held by cheaper checks, and the repo has no model: energy-sources-joined-on-failure",
+  "why": "now spawns top and powermetrics inside std::thread::scope (now.rs answer), which joins every thread it spawned before it returns, on every path: an early ? return on a mandatory-source failure, a normal return, or a panic. The join is the language's, not an order the threads choose, and each reader is held to the answer's deadline, so no interleaving can leave one unjoined"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Profile's raw `sample` report is the one exception to \"only observe, create nothing\" (ADR-0003), authorized by the operator's **RETAIN** ruling in [sunfmin/control#57](https://github.com/sunfmin/control/issues/57#issuecomment-6406527660). It is the measurement's own output for its caller to read, not a report history.",
+  "source": "docs/adr/0013-profile-keeps-the-report-it-summarizes.md:3",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

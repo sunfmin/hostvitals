@@ -287,3 +287,25 @@ fn execute(command: &mut Command, limit: usize, timeout: Duration) -> Result<Cap
         Err(error) => Err(error),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::execute;
+    use std::{process::Command, time::Duration};
+
+    #[test]
+    fn a_report_past_its_limit_is_refused_and_one_at_it_is_read_whole() {
+        let run = |limit| {
+            execute(
+                Command::new("/usr/bin/printf").arg("phys_footprint: 1 B"),
+                limit,
+                Duration::from_secs(5),
+            )
+        };
+        let Err(refused) = run(18) else {
+            panic!("a 19-byte report read under an 18-byte limit")
+        };
+        assert_eq!(refused, "report exceeded 18 bytes");
+        assert_eq!(run(19).unwrap().stdout, b"phys_footprint: 1 B");
+    }
+}

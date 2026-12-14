@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "`HOSTVITALS_PROBE_FIXTURES` names a directory of native readings, one JSON file per read (`{\"status\":\"available\",\"data\":...}` or `{\"status\":\"unavailable\",\"reason\":\"...\"}`), for doctor, now and process; memory and profile read only the CLIs on `PATH`. The cargo example `probe-cli` stands in for each Apple CLI on `PATH`, answering from one JSON state file per tool.",
+  "source": "docs/adr/0011-fixtures-replace-only-what-a-test-names.md:3",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

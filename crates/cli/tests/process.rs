@@ -277,20 +277,48 @@ fn missing_denied_and_regressed_reads_are_explicit_skips() {
     lab.write("process-rusage-0",json!({"status":"available","data":{"resident_bytes":4096,"footprint_bytes":8192,"peak_footprint_bytes":16384,"read_bytes":1000,"written_bytes":2000,"energy_nj":1234}}));
     lab.write("lsof", json!({"exit_code":1,"stderr":"permission denied"}));
     fs::remove_file(lab.0.join("process-task.json")).unwrap();
+    // The responsibility reading names another process than the one asked about.
+    lab.write(
+        "process-app",
+        json!({"status":"available","data":{"pid":999,"app_pid":123}}),
+    );
+    // Its cumulative CPU counter goes backwards across the window.
+    lab.write(
+        "ps",
+        json!({"stdout_readings":[row("0:03.00"),row("0:01.00")]}),
+    );
     let (out, a) = lab.run();
     assert!(out.status.success(), "{a}");
     assert_eq!(a["disk"]["read_bytes"], 400);
     assert!(a["disk"]["window_read_bytes"].is_null());
     assert!(a["disk"]["window_written_bytes"].is_null());
-    for field in ["threads", "cwd", "open_files", "sockets"] {
+    for field in [
+        "threads",
+        "cwd",
+        "open_files",
+        "sockets",
+        "app",
+        "cpu_percent",
+    ] {
         assert!(a[field].is_null(), "{field}");
     }
+    let skipped = a["skipped"].as_array().unwrap();
     assert!(
-        a["skipped"]
-            .as_array()
-            .unwrap()
+        skipped
             .iter()
             .any(|s| s["measurement"] == "disk.window_bytes")
+    );
+    assert!(
+        skipped.iter().any(|s| s["measurement"] == "app"
+            && s["reason"] == "invalid responsibility identity"
+            && s["fix"] == "hostvitals process 123 --seconds 1"),
+        "{a}"
+    );
+    assert!(
+        skipped.iter().any(|s| s["measurement"] == "cpu_percent"
+            && s["reason"] == "cumulative CPU counter regressed"
+            && s["fix"] == "hostvitals process 123 --seconds 1"),
+        "{a}"
     );
 }
 
@@ -579,12 +607,27 @@ fn malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_read
         "fs_usage",
         json!({"stdout":"fs_usage: tracing is unavailable\n"}),
     );
-    lab.write("lsof",json!({"stdout":"p123\0\nfcwd\0tDIR\0n/tmp\0\nf5\0tIPv6\0PUDP\0n[fe80::1%en0]:5000->[fe80::2%en0]:5353\0\n"}));
+    // lsof reports no working directory: the cwd is skipped, never guessed.
+    lab.write(
+        "lsof",
+        json!({"stdout":"p123\0\nf5\0tIPv6\0PUDP\0n[fe80::1%en0]:5000->[fe80::2%en0]:5353\0\n"}),
+    );
     let (out, a) = lab.run();
     assert!(out.status.success());
     assert!(a["file_activity"].is_null(), "{a}");
     assert_eq!(a["sockets"][0]["remote_ip"], "fe80::2%en0");
     assert_eq!(a["sockets"][0]["remote_port"], 5353);
+    assert!(a["cwd"].is_null(), "{a}");
+    assert!(
+        a["skipped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["measurement"] == "cwd"
+                && s["reason"] == "lsof did not report a working directory"
+                && s["fix"] == "sudo hostvitals process 123 --seconds 1"),
+        "{a}"
+    );
 }
 
 #[test]

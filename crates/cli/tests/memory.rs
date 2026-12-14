@@ -188,7 +188,7 @@ fn memory_help_covers_every_returned_key_and_invalid_requests_refuse() {
 }
 
 #[test]
-fn footprint_failure_preserves_vmmap_and_oversized_reports_are_not_parsed() {
+fn footprint_failure_preserves_vmmap() {
     let lab = Lab::new();
     lab.write(
         "footprint",
@@ -199,18 +199,5 @@ fn footprint_failure_preserves_vmmap_and_oversized_reports_are_not_parsed() {
     assert_eq!(answer["footprint"]["status"], "skipped");
     assert_eq!(answer["region_kinds"]["status"], "available");
     assert_eq!(answer["largest_regions"]["status"], "available");
-    lab.write(
-        "footprint",
-        json!({"stdout":format!("phys_footprint: 1 B\n{}", "x".repeat(33*1024*1024))}),
-    );
-    let (out, answer) = lab.run(&["memory", "123"]);
-    assert!(out.status.success());
-    assert_eq!(answer["footprint"]["status"], "skipped");
-    assert!(
-        answer["footprint"]["reason"]
-            .as_str()
-            .unwrap()
-            .contains("exceeded")
-    );
     assert!(answer["footprint"].get("bytes").is_none());
 }

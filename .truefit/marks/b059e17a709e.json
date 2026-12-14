@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Each observation's source is the one that can actually observe it, as measured on macOS 27 on 2026-10-25 without root ([sunfmin/control#50](https://github.com/sunfmin/control/issues/50)). A third-party binary's direct reads reach only its user's own Processes; Apple's entitled tools reach other users' Processes, call stacks, memory regions and network accounting.",
+  "source": "docs/adr/0002-system-observation-sources.md:3",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

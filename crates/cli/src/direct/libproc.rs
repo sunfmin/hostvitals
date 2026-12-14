@@ -126,4 +126,19 @@ mod tests {
         // A test binary is seconds old at most, never years: the layout's offsets are right.
         assert!(second < std::time::Duration::from_secs(600), "{second:?}");
     }
+    #[test]
+    fn a_pid_no_process_has_reads_unavailable_never_zero_threads() {
+        // Darwin's pids stay below 100000, so no process has this one.
+        match super::read_pid(0x7fff_fff0) {
+            super::Reading::Unavailable { reason } => {
+                assert!(
+                    reason.starts_with("PROC_PIDTASKINFO returned 0 bytes"),
+                    "{reason}"
+                );
+            }
+            super::Reading::Available { data } => {
+                panic!("{} threads for a pid no process has", data.threads)
+            }
+        }
+    }
 }

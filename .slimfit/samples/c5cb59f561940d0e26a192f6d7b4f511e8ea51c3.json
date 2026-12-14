@@ -1,0 +1,33 @@
+{
+  "tip": "c5cb59f561940d0e26a192f6d7b4f511e8ea51c3",
+  "from": "6eae20ed14ba9b12ff48dd3edd8bffc89cbb3d59",
+  "pool": 9,
+  "drawn": {
+    "rust": [
+      {
+        "name": "crates/cli/src/tools/ps.rs:92:5: replace uid -> Option<u32> with Some(0)",
+        "outcome": "killed"
+      },
+      {
+        "name": "crates/cli/src/tools/ps.rs:95:28: replace < with == in uid",
+        "outcome": "killed"
+      },
+      {
+        "name": "crates/cli/src/tools/ps.rs:37:5: replace parse -> Result<BTreeMap<u32, SnapshotProcess>, String> with Ok(BTreeMap::new())",
+        "outcome": "killed"
+      },
+      {
+        "name": "crates/cli/src/tools/ps.rs:95:28: replace < with > in uid",
+        "outcome": "killed"
+      },
+      {
+        "name": "crates/cli/src/tools/ps.rs:37:5: replace parse -> Result<BTreeMap<u32, SnapshotProcess>, String> with Ok(BTreeMap::from_iter([(0, Default::default())]))",
+        "outcome": "unviable"
+      },
+      {
+        "name": "crates/cli/src/tools/ps.rs:92:5: replace uid -> Option<u32> with None",
+        "outcome": "killed"
+      }
+    ]
+  }
+}

@@ -2,8 +2,8 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10199,
-      "tests": 139,
+      "test_lines": 10175,
+      "tests": 137,
       "failures": 0,
       "test_seconds": 20.048,
       "covered_lines": 3585,
@@ -59,6 +59,60 @@
       "test": "hostvitals::memory::memory_help_covers_every_returned_key_and_invalid_requests_refuse",
       "hash": "7e0a0c07c3de7b0e",
       "reason": "It checks memory's help keys and memory's refusals; now's help test checks now's. No assertion maps across commands"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::network_uses_elapsed_time_handles_column_order_and_breaks_ties_by_pid",
+      "hash": "d54625ffef2a8279",
+      "reason": "Its nettop readings (a delay, swapped columns, ties) conflict with the overflow test's readings; one run reads one pair"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::snapshot_keeps_processes_with_unusable_accounting_names",
+      "hash": "82a148d022a06350",
+      "reason": "Its ps rows of unusable names would change the process indices and rankings the disk test asserts"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::root_reads_other_users_footprints_and_ties_are_ordered_by_pid",
+      "hash": "9776f0d1d710ae66",
+      "reason": "Its rows, app 88 with no row and skipped asserted empty at euid 0, conflict with the GPU test's rows and its powermetrics reading"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::process_disk_identity_failed_baselines_and_regressions_never_invent_activity",
+      "hash": "b8888946f121dbba",
+      "reason": "Its five processes, a reused pid and failed baselines, conflict with the churn test's rows; folding either changes the other's counts"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::healthy_findings_are_first_and_app_sums_do_not_create_process_findings",
+      "hash": "86646ef619c326cf",
+      "reason": "Healthy memory and --top 1 with an empty findings list conflict with the sustained-CPU test's busy rows that make findings"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::frozen_cpu_energy_never_appears_as_zero_watt_cpu_power",
+      "hash": "5fe4fd93181caaf9",
+      "reason": "Each channel's counters differ from the idle-zero test's on every channel (frozen CPU and ANE, a moving GPU), and one run reads one power reading"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::process_disk_uses_two_readings_and_ranks_complete_apps_by_window_writes",
+      "hash": "a97dd0f514b01d26",
+      "reason": "Its rusage windows and rankings conflict with the energy test's top report and its pids; folding changes the rankings both assert"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::incomplete_energy_and_reused_process_ids_never_form_complete_app_scores",
+      "hash": "6ecfbedb33b0ec48",
+      "reason": "Its top report omits a process and its pid is reused, which conflicts with the disk identity test's rows and rusage"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::disk_help_describes_measurements_completeness_ranking_and_the_authoritative_threshold",
+      "hash": "6cc44ebca33a0b59",
+      "reason": "It checks now's help on disk and volumes; memory's help test checks memory's. No assertion maps across commands"
     }
   ],
   "kept_spans": [
@@ -75,7 +129,7 @@
   "measured": {
     "rust": {
       "uncovered_lines": 149,
-      "test_seconds": 21.732
+      "test_seconds": 21.418
     }
   }
 }

@@ -37,13 +37,13 @@ kept_until = "2027-03-14"
 [[promise]]
 name = "other-users-ps-only"
 says = "Another user's Process is ps-only without root"
-source = "docs/adr/0003-observe-only.md:11"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test other_users_are_ps_only_and_every_skip_gives_the_root_line"]
 
 [[promise]]
 name = "denied-readings-null-with-skip"
 says = "Every optional denied/missing reading is null with a `skipped` reason and retry line"
-source = "docs/adr/0003-observe-only.md:11"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test missing_denied_and_regressed_reads_are_explicit_skips, churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes"]
 why = "the retry is a command line printed for the caller to run; hostvitals never retries, and the skip is decided by one thread after the read ends, so no order of events can break it"
 why_forever = true
@@ -82,7 +82,7 @@ check = ["test profile_help_documents_every_key_and_retention_and_invalid_argume
 [[promise]]
 name = "vmmap-never-hides-footprint"
 says = "an inaccessible vmmap never hides a readable Footprint"
-source = "docs/adr/0003-observe-only.md:11"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test denied_vmmap_preserves_footprint_and_names_the_root_retry"]
 why = "the retry is a command line printed for the caller; vmmap and footprint are read one after the other by one thread and each section is judged alone, so no order can break it"
 why_forever = true
@@ -228,7 +228,7 @@ kept_until = "2027-03-14"
 [[promise]]
 name = "each-invocation-distinct-report"
 says = "Each invocation keeps a distinct owner-only report under `$TMPDIR/hostvitals/`, summarizes those same bytes, and returns its path even when useful observations are partial"
-source = "docs/adr/0003-observe-only.md:7"
+source = "docs/adr/0013-profile-keeps-the-report-it-summarizes.md:5"
 check = ["test profile_answers_rankings_and_retains_exact_private_distinct_reports, live_ended_process_retains_the_same_report_that_was_summarized"]
 
 [[promise]]
@@ -246,7 +246,7 @@ check = ["test malformed_arguments_never_disclose_environment_in_output_diagnost
 [[promise]]
 name = "only-sanitized-args-cross"
 says = "only sanitized arguments cross its interface, and errors contain no raw argument-buffer bytes"
-source = "docs/adr/0003-observe-only.md:9"
+source = "docs/adr/0003-observe-only.md:11"
 check = ["test malformed_arguments_never_disclose_environment_in_output_diagnostics_or_error"]
 
 [[promise]]

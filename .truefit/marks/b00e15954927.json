@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Native layout and allocation limits stay inside the argument reader; only sanitized arguments cross its interface, and errors contain no raw argument-buffer bytes.",
+  "source": "docs/adr/0003-observe-only.md:9",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

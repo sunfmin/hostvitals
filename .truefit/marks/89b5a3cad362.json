@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Doctor checks its own Process, not the readability of every other Process: it discovers Energy Model channels, subscribes and samples to distinguish enumeration from actual access.",
+  "source": "docs/adr/0002-system-observation-sources.md:23",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

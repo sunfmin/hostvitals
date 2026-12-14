@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "This exception changes artifact retention only, and leaves the observation-only Process contract intact.",
+  "source": "docs/adr/0003-observe-only.md:7",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

@@ -1,0 +1,23 @@
+# How factorium gates hostvitals: gate.sh is the one definition of "may land"
+# (`agent-cli help gate`).
+[gate]
+fast = "./gate.sh"
+fast_limit = 1200
+# Records a command rewrites whole: on a merge conflict take either side and
+# run it again.
+regenerated = [".slimfit/baseline.json", ".docfit/baseline.json"]
+
+# A release as packaging/release.sh's `cut` says: the version committed and
+# tagged, both macOS archives built here and checked, the tag pushed, then
+# the archives and the formula put on this repo's release and the formula on
+# sunfmin/homebrew-tap.
+[cut]
+steps = ["packaging/release.sh cut $FACTORIUM_VERSION"]
+formula = "sunfmin/tap/hostvitals"
+limit = 1800
+
+# What finds debt, not regressions: each fit files its tasks as issues here.
+[idle]
+tasks = "slimfit --version && truefit --version && docfit --version && slimfit next --all && truefit next --all && docfit next --all"
+every = 86400
+limit = 3600

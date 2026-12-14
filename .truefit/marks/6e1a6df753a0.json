@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "It is the driver's instantaneous figure, distinct from IOReport's GPU active share over an interval; root-only powermetrics stays the per-Process GPU time source.",
+  "source": "docs/adr/0002-system-observation-sources.md:16",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

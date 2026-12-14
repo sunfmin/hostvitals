@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`KERN_PROCARGS2`, parsed only through argc and redacted before leaving the native reader.",
+  "source": "docs/adr/0002-system-observation-sources.md:18",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "**Guild**: guildd reads its machine only through hostvitals, and those readings are what its report carries ([Guild ADR 0004](https://github.com/sunfmin/guild/blob/main/docs/adr/0004-machines-talk-through-guildds-instance-interface-over-tailscale.md)); `guild install` installs hostvitals where it is missing ([sunfmin/control#818](https://github.com/sunfmin/control/issues/818)).",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:10",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

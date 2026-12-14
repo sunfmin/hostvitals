@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Native fixtures now apply to process as well as doctor and now; memory still reads only CLIs on PATH.",
+  "source": "README.md:59",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

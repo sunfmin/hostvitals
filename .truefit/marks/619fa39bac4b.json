@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Root-only `fs_usage -w -t SECONDS -f filesys PID`; read/write events retain paths when provided, requested bytes rather than cumulative disk accounting, and event-loss/collector diagnostics skip the report.",
+  "source": "docs/adr/0002-system-observation-sources.md:20",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

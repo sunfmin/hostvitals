@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "One path, but afkconvoy ships for five platforms and hostvitals only for macOS (ADR-0001): installing afkconvoy through Homebrew on Linux would fail.",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:18",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

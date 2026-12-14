@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "For command-line privacy, hostvitals asks for a Process's arguments with `KERN_PROCARGS2` and parses only the argc-delimited argument vector.",
+  "source": "docs/adr/0003-observe-only.md:9",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

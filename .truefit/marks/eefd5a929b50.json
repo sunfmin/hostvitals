@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "An optional `now-collection-seconds.json` (`{\"status\":\"available\",\"data\":60}`) replaces `NOW_COLLECTION_SECONDS` for that run, so stand-ins started slowly on a loaded test host are not stopped; the tests that check the bound itself omit it, and a live run never reads it.",
+  "source": "README.md:41",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

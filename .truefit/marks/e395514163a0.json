@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`now` divides the change in `ps` cumulative CPU time by actual monotonic time between its two process readings, with one logical core equal to 100%; host CPU uses Darwin's aggregate tick deltas, including nice in user time.",
+  "source": "docs/adr/0005-windowed-cpu-and-complete-app-totals.md:3",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

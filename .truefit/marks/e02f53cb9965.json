@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`host.network.window_seconds` is the actual monotonic interval used by every `network.bytes_in_per_second` and `network.bytes_out_per_second` rate.",
+  "source": "README.md:45",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

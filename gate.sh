@@ -38,6 +38,19 @@ cargo clippy --workspace --all-targets --quiet -- -D warnings
 
 packaging/release-test.sh
 
-# nextest holds each test to the limit .config/nextest.toml gives.
-cargo build --locked --quiet -p hostvitals --example probe-cli
-cargo nextest run --workspace --cargo-quiet --status-level fail --final-status-level fail --show-progress none
+# Each document in its one home, within its budget (docfit.toml).
+docfit check
+
+# Every tie to the real system truefit can judge without it (truefit.toml).
+truefit_said=$(truefit --version 2>&1) || truefit_said="no truefit: $truefit_said"
+truefit_has=$(printf '%s\n' "$truefit_said" | sed -n 's/^truefit \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
+if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | sed -n 1p)" != 0.1.44 ]; then
+    echo "gate: \`truefit check\` needs truefit 0.1.44 or newer, and this is: $truefit_said. Upgrade it: brew upgrade sunfmin/tap/truefit (or brew install sunfmin/tap/truefit)." >&2
+    exit 1
+fi
+truefit check
+
+# The tests, run by slimfit under nextest, which holds each to the limit
+# .config/nextest.toml gives; slimfit.toml builds the stand-in they drive
+# first. slimfit holds the suite to its baseline (.slimfit/baseline.json).
+slimfit check

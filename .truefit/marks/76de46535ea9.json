@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`hostvitals process --help` documents every key, observation limit and privilege rule.",
+  "source": "README.md:25",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

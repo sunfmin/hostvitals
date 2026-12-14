@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "`top` holds `com.apple.system-task-ports.read`. libproc's `proc_listallpids` counts every pid without root, for doctor's timing of this read; `now` answers without the table when it is too slow (ADR-0009).",
+  "source": "docs/adr/0002-system-observation-sources.md:7",
+  "why": "restates ADR-0009's bound (now answers without the table when too slow), which is registered from ADR-0009 itself"
+}

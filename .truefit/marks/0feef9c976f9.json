@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "**Keep the final table when only the first one fails.**",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:17",
+  "why": "history, an incident's cause, another repo's behaviour or a rejected option in an ADR: not something hostvitals keeps"
+}

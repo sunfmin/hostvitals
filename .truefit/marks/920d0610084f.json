@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "For deterministic native reads, set `HOSTVITALS_PROBE_FIXTURES` to a directory containing `host.json`, `rusage.json`, `libproc.json`, `ioreport.json`, `responsibility.json` and `process-count.json` (doctor's count of every Process: `{\"status\":\"available\",\"data\":3058}`). The host fixture has `macos_version`, `arch` and numeric `euid`. Each native fixture is `{\"status\":\"available\",\"data\":{...}}` with the fields documented by `hostvitals doctor --help`, or `{\"status\":\"unavailable\",\"reason\":\"...\"}`. Doctor warns on stderr and labels the answer `source: \"fixtures\"`; malformed or missing native fixtures never fall back to live reads.",
+  "source": "README.md:39",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Never record real argument buffers or environments as fixtures.",
+  "source": "README.md:59",
+  "why": "an instruction to contributors about which fixtures to commit, not behaviour of the program"
+}

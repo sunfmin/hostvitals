@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "**diskreap** keeps \"what holds disk space\". A volume with less than 10% free gives a `volume_free` Finding whose next command is `diskreap scan`; hostvitals never runs it (ADR-0004).",
+  "source": "docs/adr/0008-the-host-s-one-observer.md:12",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

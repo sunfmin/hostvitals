@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Each invocation keeps a distinct owner-only report under `$TMPDIR/hostvitals/`, summarizes those same bytes, and returns its path even when useful observations are partial.",
+  "source": "docs/adr/0003-observe-only.md:7",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "“Since when” comes only from macOS's own counters: a Process's start time, cumulative CPU, lifetime peak Footprint and cumulative disk bytes.",
+  "source": "docs/adr/0003-observe-only.md:5",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

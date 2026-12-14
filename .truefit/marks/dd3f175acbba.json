@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Because every command already shows what it can observe without changing the Process, the commands themselves satisfy agent-cli's requirement for a command that says what would happen.",
+  "source": "docs/adr/0003-observe-only.md:3",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

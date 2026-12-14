@@ -1,0 +1,71 @@
+{
+  "README.md": {
+    "bytes": 17679,
+    "measurements": 3,
+    "paragraph": 1296,
+    "pointers": [
+      "host.json",
+      "ioreg-IOAccelerator.json",
+      "ioreg.json",
+      "ioreport.json",
+      "libproc.json",
+      "now-collection-seconds.json",
+      "now-host-0.json",
+      "now-host-1.json",
+      "now-power.json",
+      "process-app.json",
+      "process-count.json",
+      "process-owner.json",
+      "process-rusage-0.json",
+      "process-rusage-1.json",
+      "process-task.json",
+      "responsibility.json",
+      "rusage.json"
+    ]
+  },
+  "crates/policy/tests/flux_call_graph.rs": {
+    "local_refs": 1
+  },
+  "docs/adr/0002-system-observation-sources.md": {
+    "bytes": 7497,
+    "local_refs": 3,
+    "paragraph": 807
+  },
+  "docs/adr/0003-observe-only.md": {
+    "local_refs": 2,
+    "paragraph": 870
+  },
+  "docs/adr/0006-windowed-network-accounting.md": {
+    "paragraph": 760
+  },
+  "docs/adr/0007-energy-windows-and-readable-counters.md": {
+    "paragraph": 924
+  },
+  "docs/adr/0008-the-host-s-one-observer.md": {
+    "bytes": 3250,
+    "paragraph": 606
+  },
+  "docs/adr/0009-now-answers-within-its-bound.md": {
+    "bytes": 4394,
+    "paragraph": 1385,
+    "pointers": [
+      "now-collection-seconds.json"
+    ]
+  },
+  "docs/agents/afkconvoy.md": {
+    "bytes": 3626,
+    "paragraph": 1048,
+    "pointers": [
+      "ADR-0064",
+      "ADR-0067"
+    ]
+  },
+  "docs/verification/flux-loop-joins.md": {
+    "local_refs": 1,
+    "rehome": 5980
+  },
+  "docs/verification/profile-ended-process.md": {
+    "local_refs": 2,
+    "rehome": 4476
+  }
+}

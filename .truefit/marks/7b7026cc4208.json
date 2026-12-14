@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Only the query's top-level matched drivers contribute, once per IORegistryEntryID; descendant APFS/container/volume Statistics are never added.",
+  "source": "docs/adr/0002-system-observation-sources.md:25",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

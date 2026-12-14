@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "Every local volume reported by `df -a -l -k -P` retains filesystem and mount identity, checked size/available bytes and free share.",
+  "source": "README.md:49",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`ps` command text loses argument boundaries and is never used to reconstruct argv.",
+  "source": "docs/adr/0002-system-observation-sources.md:18",
+  "why": "a behaviour hostvitals keeps; registered as a [[promise]] in truefit.toml"
+}

@@ -12,6 +12,17 @@
   },
   "loosened": [],
   "kept": [],
+  "kept_spans": [
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/direct/host.rs",
+      "start": 75,
+      "end": 79,
+      "function": "sysctl",
+      "hash": "1fd19d5f432eea1d",
+      "reason": "sysctl refuses only when the kernel refuses one of the fixed integer sysctls its callers name, or answers another size: only the real host reaches it, so a fast test could run the helper on a made-up name but not assert what read() decides from it"
+    }
+  ],
   "measured": {
     "rust": {
       "uncovered_lines": 149,

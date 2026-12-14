@@ -47,6 +47,18 @@
       "test": "hostvitals::process::process_answers_identity_counters_files_sockets_and_only_redacted_arguments",
       "hash": "9f88f9d27d7cffce",
       "reason": "It asserts redaction, identity and counters with skipped holding only file_activity; the unstatted-mount test adds an lsof warning to skipped, which breaks that assertion"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::memory::footprint_failure_preserves_vmmap_and_oversized_reports_are_not_parsed",
+      "hash": "23c4690158941401",
+      "reason": "Its footprint fails or is oversized, while the main memory test asserts footprint's bytes from the same footprint fixture: folding one in changes what the other checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::memory::memory_help_covers_every_returned_key_and_invalid_requests_refuse",
+      "hash": "7e0a0c07c3de7b0e",
+      "reason": "It checks memory's help keys and memory's refusals; now's help test checks now's. No assertion maps across commands"
     }
   ],
   "kept_spans": [

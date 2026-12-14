@@ -2,13 +2,6 @@
   "crates/policy/tests/flux_call_graph.rs": {
     "local_refs": 1
   },
-  "docs/adr/0009-now-answers-within-its-bound.md": {
-    "bytes": 4394,
-    "paragraph": 1385,
-    "pointers": [
-      "now-collection-seconds.json"
-    ]
-  },
   "docs/agents/afkconvoy.md": {
     "bytes": 3626,
     "paragraph": 1048,

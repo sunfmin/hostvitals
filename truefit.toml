@@ -304,23 +304,23 @@ check = ["test a_read_stopped_at_the_bound_names_the_allowance_it_was_given"]
 [[promise]]
 name = "window-skipped-never-shortened"
 says = "a Window that cannot close is skipped with the bound as its reason, never shortened"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:5"
 check = ["test slow_window_snapshots_never_push_the_answer_past_its_bound"]
 
 [[promise]]
 name = "unreadable-table-nulls-rankings"
 says = "A process table that cannot be read by the deadline, or is missing or malformed, leaves `processes`, `apps`, `window_seconds` and every Ranking in `rankings` null with one `processes` skipped entry"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:7"
 check = ["test a_crowded_process_table_still_answers_machine_wide_readings_within_the_bound, malformed_or_failed_process_tables_skip_processes_instead_of_returning_partial_inventory"]
 
 [[promise]]
 name = "partial-table-never-answered"
 says = "A partial process table is never answered"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:7"
 check = ["test malformed_or_failed_process_tables_skip_processes_instead_of_returning_partial_inventory"]
 
 [[promise]]
 name = "doctor-times-ps-table"
 says = "`hostvitals doctor`'s `ps` check reads the whole table, times it, and when it takes `NOW_COLLECTION_SECONDS` or more names the time and that count"
-source = "docs/adr/0009-now-answers-within-its-bound.md:7"
+source = "docs/adr/0009-now-answers-within-its-bound.md:11"
 check = ["test doctor_times_the_process_table_read_and_counts_its_processes, doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need"]

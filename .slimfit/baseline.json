@@ -154,6 +154,16 @@
       "reason": "Its time is a real process with real arguments, environment and an open file, read by KERN_PROCARGS2, rusage, libproc and lsof over process's shortest Window of one second; only the live host shows the native layouts and lsof's real output"
     }
   ],
+  "kept_files": [
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/now.rs",
+      "prod_lines": 855,
+      "commits_90d": 11,
+      "commits_total": 11,
+      "reason": "Its interface is one function, answer(source, seconds, top), behind which every reader, Window and join of now lives; its churn is each new measurement joining the one Window, which ADR 0009 requires to run side by side in one thread scope against one deadline. Splitting it by section would pass that scope, deadline and skipped list through each piece, a pass-through, not a deeper module"
+    }
+  ],
   "kept_spans": [
     {
       "suite": "rust",

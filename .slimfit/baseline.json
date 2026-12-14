@@ -119,6 +119,12 @@
       "test": "hostvitals::profile::live_ended_process_retains_the_same_report_that_was_summarized",
       "hash": "597d75f2c1a46be8",
       "reason": "It drives the real /usr/bin/sample on a real process that ends inside the window and checks the retained report against the answer and its 0600/0700 modes; the fixture test reads stand-in reports, so none of its assertions maps"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::interface::help_is_complete_markdown_and_usable_without_repository_documents",
+      "hash": "4a0478820d38723e",
+      "reason": "It checks -h, doctor's help and help all for their words, doctor's keys and no ADR or docs/ pointer; profile's help test checks profile's keys and only --help's report word, so none of its assertions maps"
     }
   ],
   "kept_spans": [

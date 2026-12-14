@@ -94,8 +94,11 @@ struct Table {
     usage: BTreeMap<u32, Usage>,
 }
 fn table(source: &Source, euid: u32, baseline: bool) -> Result<Table, String> {
-    let processes = ps::snapshot()?;
+    // Stamped as the read starts: the first table starts before the Window's wait and the
+    // second after it, so a slow first ps never shortens the Window under --seconds and
+    // inflates every process's CPU percent.
     let at = Instant::now();
+    let processes = ps::snapshot()?;
     let usage = usages(source, &processes, euid, baseline);
     Ok(Table {
         processes,

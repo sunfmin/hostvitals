@@ -170,6 +170,14 @@
       "commits_90d": 12,
       "commits_total": 12,
       "reason": "It hides every Apple CLI's lookup, size limit, timeout and the answer's deadline behind capture and capture_window, a small interface over much behaviour; its churn is each new tool adding one Tool variant and its argument list, which belong with the rest of the registry"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/help.rs",
+      "prod_lines": 123,
+      "commits_90d": 18,
+      "commits_total": 18,
+      "reason": "It is the clap command tree whose doc comments are the manual's one home (agent-cli: help is the only manual); every change to what a command answers changes its help here by design, and its code is only the parser declarations"
     }
   ],
   "kept_spans": [

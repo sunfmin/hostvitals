@@ -11,7 +11,44 @@
     }
   },
   "loosened": [],
-  "kept": [],
+  "kept": [
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::live_empty_argv_zero_never_causes_environment_to_be_parsed_as_an_argument",
+      "hash": "b93bd9c7d5dd99b1",
+      "reason": "Its child is exec'd with an empty argv[0] and a cleared environment, which live_native_argv's child is not; one process run observes one child, so a merge still pays both runs"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::process_survives_unusable_names_in_the_snapshot",
+      "hash": "02596121e688b154",
+      "reason": "Each row needs its own ps snapshot of unusable names; folding one into the main process test would change the snapshot every assertion of that test reads, and leave the other rows' runs"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::help_names_every_key_and_invalid_requests_are_json_errors",
+      "hash": "407808718d9e2984",
+      "reason": "It checks process's help and refusals; memory's help test checks memory's. No assertion maps across commands"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::filesystem_activity_resolves_initial_and_new_descriptors_and_forgets_closed_ones",
+      "hash": "38d729a1890a0629",
+      "reason": "Its fs_usage trace (descriptors opened, closed and resolved from lsof) conflicts with root_collects' trace of exact paths and bytes; one run reads one trace"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::root_collects_read_and_write_paths_with_spaces_and_exact_requested_bytes",
+      "hash": "c7d45bec05886b74",
+      "reason": "It asserts skipped is empty; every case of the mount test adds a mount warning to skipped, so folding it in changes what one of the two checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::process_answers_identity_counters_files_sockets_and_only_redacted_arguments",
+      "hash": "9f88f9d27d7cffce",
+      "reason": "It asserts redaction, identity and counters with skipped holding only file_activity; the unstatted-mount test adds an lsof warning to skipped, which breaks that assertion"
+    }
+  ],
   "kept_spans": [
     {
       "suite": "rust",

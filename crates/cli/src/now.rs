@@ -93,11 +93,10 @@ struct Table {
     at: Instant,
     usage: BTreeMap<u32, Usage>,
 }
-fn table(source: &Source, euid: u32, baseline: bool) -> Result<Table, String> {
-    // Stamped as the read starts: the first table starts before the Window's wait and the
-    // second after it, so a slow first ps never shortens the Window under --seconds and
-    // inflates every process's CPU percent.
-    let at = Instant::now();
+/// `at` is when the read was asked for: the first table's is taken before its reader is spawned
+/// and before the Window's wait, the second's after that wait, so neither a slow first ps nor its
+/// thread starting late shortens the Window under --seconds and inflates every process's CPU percent.
+fn table(source: &Source, euid: u32, baseline: bool, at: Instant) -> Result<Table, String> {
     let processes = ps::snapshot()?;
     let usage = usages(source, &processes, euid, baseline);
     Ok(Table {
@@ -188,7 +187,8 @@ pub fn answer(source: &Source, seconds: NonZeroU64, top: NonZeroUsize) -> Result
         let host_before = host(source, 0)?;
         let euid = host_before.euid;
         // The first table is read beside the Window, so a slow ps delays no other reading.
-        let before_worker = scope.spawn(move || table(source, euid, true));
+        let before_at = Instant::now();
+        let before_worker = scope.spawn(move || table(source, euid, true, before_at));
         let energy_worker = scope.spawn(move || top_tool::energy(seconds.get()));
         let gpu_worker = if host_before.euid == 0 {
             Some(scope.spawn(move || crate::tools::powermetrics::gpu_times(seconds.get())))
@@ -217,7 +217,12 @@ pub fn answer(source: &Source, seconds: NonZeroU64, top: NonZeroUsize) -> Result
         let tables = before_worker
             .join()
             .unwrap_or_else(|_| Err("process table reader failed".into()))
-            .and_then(|before| Ok((before, table(source, host_after.euid, false)?)));
+            .and_then(|before| {
+                Ok((
+                    before,
+                    table(source, host_after.euid, false, Instant::now())?,
+                ))
+            });
         let (network_before, network_after, network_seconds) = network_worker
             .join()
             .unwrap_or_else(|_| failed_window("network reader failed"));

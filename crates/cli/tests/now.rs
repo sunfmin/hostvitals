@@ -256,14 +256,13 @@ fn disk_invalid_inventories_and_source_failures_skip_host_without_losing_other_m
                     && s["fix"].as_str().unwrap().contains("hostvitals doctor"))
         );
     }
-    for state in [
-        json!({"exit_code":77,"stderr":"denied"}),
-        json!({"stdout":"x".repeat(32*1024*1024+1)}),
-    ] {
+    // A failed ioreg skips host.disk; an oversized one fails in the same capture,
+    // whose limit is tested once for every tool.
+    {
         let rows = row(1, 501, "0:00.00", 1, "/one");
         let lab = Lab::new(rows.clone(), rows);
         lab.process(1, 1);
-        lab.write("ioreg", state);
+        lab.write("ioreg", json!({"exit_code":77,"stderr":"denied"}));
         let a = lab.answer();
         assert!(a["host"]["disk"]["window_seconds"].is_null());
         assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());
@@ -455,14 +454,27 @@ fn process_disk_identity_failed_baselines_and_regressions_never_invent_activity(
 }
 
 #[test]
-fn app_disk_checks_its_sum_without_hiding_the_independent_direction_or_host() {
+fn overflowing_app_sums_are_unknown_without_hiding_the_independent_direction_or_host() {
     let rows = row(1, 501, "0:00.00", 1, "/App") + &row(2, 501, "0:00.00", 1, "/helper");
     let lab = Lab::new(rows.clone(), rows);
     for (pid, writes) in [(1, 10), (2, 20)] {
         lab.process(pid, 1);
         lab.write(&format!("now-rusage-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":100,"peak_footprint_bytes":200,"read_bytes":u64::MAX,"written_bytes":writes,"energy_nj":0}}));
     }
+    lab.write(
+        "top",
+        json!({"stdout":"PID POWER\n1 0\n2 0\nPID POWER\n1 1e308\n2 1e308\n"}),
+    );
     let a = lab.answer();
+    assert!(a["apps"][0]["energy_impact"].is_null());
+    assert_eq!(a["rankings"]["apps_by_energy"], json!([]));
+    assert_eq!(
+        a["rankings"]["processes_by_energy"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
     assert_eq!(a["processes"][0]["disk"]["read_bytes"], u64::MAX);
     assert!(a["apps"][0]["disk"]["read_bytes"].is_null());
     assert_eq!(a["apps"][0]["disk"]["written_bytes"], 30);
@@ -541,38 +553,6 @@ fn malformed_failed_or_missing_volume_reports_are_unknown_not_empty_inventories(
 }
 
 #[test]
-fn a_filesystem_name_with_spaces_keeps_every_volume() {
-    // Xcode's CoreDevice mounts a devicefs whose name has spaces; it once
-    // dropped the whole volume inventory and gated main red (sunfmin/control#855).
-    let rows = row(1, 501, "0:00.00", 1, "/one");
-    let lab = Lab::new(rows.clone(), rows);
-    lab.process(1, 1);
-    lab.write("df",json!({"stdout":"Filesystem                                                                                        1024-blocks      Used  Available Capacity  Mounted on\n/dev/disk3s1s1                                                                                      482797652  13759480   49446476    22%    /\ndevices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/  1073741824         0 1073741824     0%    /Users/someone/Library/Developer/CoreDevice/DeviceFS\nmy disk 2 1000 500 500 50% /Volumes/my disk 2\n"}));
-    let a = lab.answer();
-    let volumes = a["volumes"]
-        .as_array()
-        .expect("mounted local volume inventory");
-    assert_eq!(volumes.len(), 3);
-    assert_eq!(volumes[0]["filesystem"], "/dev/disk3s1s1");
-    assert_eq!(volumes[0]["mount_point"], "/");
-    assert_eq!(volumes[0]["free_bytes"], 49446476u64 * 1024);
-    assert_eq!(
-        volumes[1],
-        json!({"filesystem":"devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/","mount_point":"/Users/someone/Library/Developer/CoreDevice/DeviceFS","size_bytes":1099511627776u64,"free_bytes":1099511627776u64,"free_share":1.0})
-    );
-    assert_eq!(volumes[2]["filesystem"], "my disk 2");
-    assert_eq!(volumes[2]["mount_point"], "/Volumes/my disk 2");
-    assert_eq!(volumes[2]["free_bytes"], 512000);
-    assert!(
-        !a["skipped"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|s| s["measurement"] == "volumes")
-    );
-}
-
-#[test]
 fn every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap() {
     let rows = row(1, 501, "0:00.00", 1, "/one");
     let lab = Lab::new(rows.clone(), rows);
@@ -628,15 +608,30 @@ fn volumes_read_a_captured_df_report_whose_filesystem_names_have_spaces() {
     let rows = row(1, 501, "0:00.00", 1, "/one");
     let lab = Lab::new(rows.clone(), rows);
     lab.process(1, 1);
+    // Xcode's CoreDevice mounts a devicefs whose name has spaces; it once
+    // dropped the whole volume inventory and gated main red (sunfmin/control#855).
     let report = include_str!("fixtures/df-coredevice.txt").to_owned()
-        + "//someone@nas/Shared Media  2000  1000  1000    50%    /Volumes/Shared Media\n";
+        + "//someone@nas/Shared Media  2000  1000  1000    50%    /Volumes/Shared Media\n"
+        + "my disk 2 1000 500 500 50% /Volumes/my disk 2\n";
     lab.write("df", json!({"stdout": report}));
     let a = lab.answer();
     let volumes = a["volumes"]
         .as_array()
         .expect("mounted local volume inventory");
-    assert_eq!(volumes.len(), 16);
-    assert!(volumes.iter().any(|v| v["mount_point"] == "/"));
+    assert_eq!(volumes.len(), 17);
+    assert_eq!(volumes[0]["filesystem"], "/dev/disk3s1s1");
+    assert_eq!(volumes[0]["mount_point"], "/");
+    assert_eq!(volumes[0]["free_bytes"], 47318516u64 * 1024);
+    assert_eq!(volumes[16]["filesystem"], "my disk 2");
+    assert_eq!(volumes[16]["mount_point"], "/Volumes/my disk 2");
+    assert_eq!(volumes[16]["free_bytes"], 512000);
+    assert!(
+        !a["skipped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["measurement"] == "volumes")
+    );
     assert!(volumes.contains(&json!({
         "filesystem": "devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/",
         "mount_point": "/Users/someone/Library/Developer/CoreDevice/DeviceFS",
@@ -936,28 +931,6 @@ fn incomplete_energy_and_reused_process_ids_never_form_complete_app_scores() {
             .unwrap()
             .iter()
             .any(|s| s["measurement"] == "energy_impact" && s["count"] == 2)
-    );
-}
-
-#[test]
-fn overflowing_app_energy_totals_are_unknown_and_excluded_from_rankings() {
-    let rows = row(10, 501, "0:00.00", 1, "/App") + &row(11, 501, "0:00.00", 1, "/helper");
-    let lab = Lab::new(rows.clone(), rows);
-    lab.process(10, 10);
-    lab.process(11, 10);
-    lab.write(
-        "top",
-        json!({"stdout":"PID POWER\n10 0\n11 0\nPID POWER\n10 1e308\n11 1e308\n"}),
-    );
-    let a = lab.answer();
-    assert!(a["apps"][0]["energy_impact"].is_null());
-    assert_eq!(a["rankings"]["apps_by_energy"], json!([]));
-    assert_eq!(
-        a["rankings"]["processes_by_energy"]
-            .as_array()
-            .unwrap()
-            .len(),
-        2
     );
 }
 

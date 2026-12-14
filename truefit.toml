@@ -6,50 +6,44 @@ tests_limit = 120
 [[promise]]
 name = "memory-help-documents-every-key"
 says = "`hostvitals memory --help` documents every output key and the size ranking"
-source = "README.md:3"
+source = "README.md:7"
 check = ["test memory_help_covers_every_returned_key_and_invalid_requests_refuse"]
 
 [[promise]]
 name = "now-help-documents-every-field"
-says = "`hostvitals now --help` derives their thresholds from the same code and documents every field"
+says = "`hostvitals now --help` derives the Findings' thresholds from the same code and documents every field"
 source = "README.md:5"
 check = ["test now_rejects_invalid_limits_and_explains_every_answer_key"]
 
 [[promise]]
 name = "every-process-judged-app-sums-add-no-findings"
 says = "Every final Process is judged regardless of `--top`; summing Processes into Apps adds no extra findings for these rules"
-source = "README.md:5"
+source = "docs/adr/0012-now-judges-every-process-and-only-suggests.md:5"
 check = ["test healthy_findings_are_first_and_app_sums_do_not_create_process_findings, sustained_cpu_and_resident_findings_cover_processes_outside_rankings"]
 
 [[promise]]
 name = "now-never-executes-suggestions"
 says = "`now` never executes them"
-source = "README.md:5"
+source = "docs/adr/0012-now-judges-every-process-and-only-suggests.md:7"
 check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap"]
-
-[[promise]]
-name = "now-answers-within-seconds-plus-five"
-says = "`now` answers within `--seconds` plus 5 seconds of its own start however crowded the host is"
-source = "README.md:7"
-check = ["test a_crowded_process_table_still_answers_machine_wide_readings_within_the_bound, slow_window_snapshots_never_push_the_answer_past_its_bound"]
 
 [[promise]]
 name = "never-runs-sudo"
 says = "hostvitals never runs `sudo` itself"
-source = "README.md:21"
+source = "README.md:22"
 kept = "no test puts a sudo stand-in on PATH that would fail when called; tests only check the printed sudo retry lines"
 kept_until = "2027-03-14"
 
 [[promise]]
 name = "other-users-ps-only"
 says = "Another user's Process is ps-only without root"
-source = "README.md:25"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test other_users_are_ps_only_and_every_skip_gives_the_root_line"]
 
 [[promise]]
 name = "denied-readings-null-with-skip"
 says = "Every optional denied/missing reading is null with a `skipped` reason and retry line"
-source = "README.md:25"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test missing_denied_and_regressed_reads_are_explicit_skips, churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes"]
 why = "the retry is a command line printed for the caller to run; hostvitals never retries, and the skip is decided by one thread after the read ends, so no order of events can break it"
 why_forever = true
@@ -57,38 +51,38 @@ why_forever = true
 [[promise]]
 name = "process-help-documents-every-key"
 says = "`hostvitals process --help` documents every key, observation limit and privilege rule"
-source = "README.md:25"
+source = "README.md:6"
 check = ["test help_names_every_key_and_invalid_requests_are_json_errors"]
 
 [[promise]]
 name = "policy-no-io-passes-flux"
 says = "The policy crate has no I/O and every function passes Flux"
-source = "README.md:27"
+source = "README.md:28"
 kept = "checked by ./verify.sh (Flux) in gate.sh, which is not a cargo test truefit can name"
 kept_until = "2027-03-14"
 
 [[promise]]
 name = "profile-summary-uses-retained-bytes"
 says = "Its summary uses those same bytes; progress output is never a second observation"
-source = "README.md:31"
+source = "docs/adr/0013-profile-keeps-the-report-it-summarizes.md:5"
 check = ["test profile_answers_rankings_and_retains_exact_private_distinct_reports, waiting_and_ended_processes_summarize_retained_reports_instead_of_progress"]
 
 [[promise]]
 name = "reports-owner-only"
 says = "Reports are owner-only (0600) inside owner-only directories (0700)"
-source = "README.md:31"
+source = "docs/adr/0013-profile-keeps-the-report-it-summarizes.md:5"
 check = ["test profile_answers_rankings_and_retains_exact_private_distinct_reports, unsafe_report_directories_are_never_reused_or_modified"]
 
 [[promise]]
 name = "profile-help-documents-every-key"
 says = "`hostvitals profile --help` documents every JSON key, ranking semantics, partial results and collection limits"
-source = "README.md:31"
+source = "README.md:8"
 check = ["test profile_help_documents_every_key_and_retention_and_invalid_arguments_refuse"]
 
 [[promise]]
 name = "vmmap-never-hides-footprint"
 says = "an inaccessible vmmap never hides a readable Footprint"
-source = "README.md:37"
+source = "docs/adr/0003-observe-only.md:7"
 check = ["test denied_vmmap_preserves_footprint_and_names_the_root_retry"]
 why = "the retry is a command line printed for the caller; vmmap and footprint are read one after the other by one thread and each section is judged alone, so no order can break it"
 why_forever = true
@@ -96,56 +90,56 @@ why_forever = true
 [[promise]]
 name = "fixtures-never-fall-back-to-live"
 says = "malformed or missing native fixtures never fall back to live reads"
-source = "README.md:39"
+source = "docs/adr/0011-fixtures-replace-only-what-a-test-names.md:5"
 check = ["test native_fixture_failures_are_independent_and_never_fall_back_to_the_host, host_fixture_failure_never_falls_back_and_tick_wrap_includes_nice_time"]
 
 [[promise]]
 name = "standins-never-replace-euid-live"
 says = "They never replace the process's own effective user in a live invocation"
-source = "README.md:39"
+source = "docs/adr/0011-fixtures-replace-only-what-a-test-names.md:5"
 kept = "no test runs a live invocation beside stand-ins and compares the effective user"
 kept_until = "2027-03-14"
 
 [[promise]]
 name = "collection-seconds-fixture-not-read-live"
 says = "a live run never reads it"
-source = "README.md:41"
+source = "docs/adr/0011-fixtures-replace-only-what-a-test-names.md:7"
 check = ["test a_fixture_directory_widens_the_bound_so_slow_stand_ins_are_still_read"]
 
 [[promise]]
 name = "network-window-is-actual-interval"
 says = "`host.network.window_seconds` is the actual monotonic interval used by every `network.bytes_in_per_second` and `network.bytes_out_per_second` rate"
-source = "README.md:45"
+source = "docs/adr/0006-windowed-network-accounting.md:3"
 check = ["test network_uses_elapsed_time_handles_column_order_and_breaks_ties_by_pid"]
 
 [[promise]]
 name = "every-local-volume-reported"
 says = "Every local volume reported by `df -a -l -k -P` retains filesystem and mount identity, checked size/available bytes and free share"
-source = "README.md:49"
-check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap, a_filesystem_name_with_spaces_keeps_every_volume"]
+source = "docs/adr/0012-now-judges-every-process-and-only-suggests.md:9"
+check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap, volumes_read_a_captured_df_report_whose_filesystem_names_have_spaces"]
 
 [[promise]]
 name = "low-free-suggests-diskreap-never-runs-it"
 says = "A strictly low free share produces a `volume_free` Finding suggesting exactly `diskreap scan`, which hostvitals never executes"
-source = "README.md:49"
+source = "docs/adr/0012-now-judges-every-process-and-only-suggests.md:9"
 check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap, low_free_space_uses_exact_bytes_with_no_zero_or_unknown_ratio"]
 
 [[promise]]
 name = "energy-from-second-top-sample-every-user"
 says = "Energy impact comes from top's second `PID POWER` sample for every user"
-source = "README.md:51"
+source = "docs/adr/0007-energy-windows-and-readable-counters.md:5"
 check = ["test energy_impact_includes_every_user_and_ranks_complete_responsible_apps, top_rejects_malformed_or_partial_final_samples"]
 
 [[promise]]
 name = "gpu-utilization-null-not-zero"
 says = "null rather than zero when a GPU reports none"
-source = "README.md:51"
+source = "docs/adr/0007-energy-windows-and-readable-counters.md:5"
 check = ["test every_accelerator_is_reported_and_an_unreadable_utilization_is_missing_not_zero"]
 
 [[promise]]
 name = "gpu-time-root-only-skip-with-sudo-line"
 says = "non-root observations skip it with the exact sudo retry line"
-source = "README.md:51"
+source = "docs/adr/0007-energy-windows-and-readable-counters.md:5"
 check = ["test gpu_time_is_skipped_without_root_and_read_over_the_window_with_root"]
 why = "the retry is a sudo line printed for the caller; whether gpu_time_ms is read depends only on the process's own euid, which no order of events changes"
 why_forever = true
@@ -153,13 +147,13 @@ why_forever = true
 [[promise]]
 name = "unusable-names-unknown-processes-kept"
 says = "an empty or slash-only name is `unknown`. All Processes remain in the snapshot"
-source = "README.md:57"
+source = "docs/adr/0002-system-observation-sources.md:7"
 check = ["test snapshot_keeps_processes_with_unusable_accounting_names, process_survives_unusable_names_in_the_snapshot"]
 
 [[promise]]
 name = "fixture-args-same-parser-no-fallback"
 says = "The native reader bounds and sanitizes these fixtures through the same parser as live arguments; missing/malformed fixtures never fall back to live reads"
-source = "README.md:59"
+source = "docs/adr/0011-fixtures-replace-only-what-a-test-names.md:9"
 check = ["test malformed_arguments_never_disclose_environment_in_output_diagnostics_or_error, native_fixture_failures_are_independent_and_never_fall_back_to_the_host"]
 
 [[promise]]
@@ -177,38 +171,32 @@ check = ["test unreadable_or_unknown_memory_pressure_is_missing_with_its_reason_
 [[promise]]
 name = "procargs-parsed-through-argc-redacted"
 says = "parsed only through argc and redacted before leaving the native reader"
-source = "docs/adr/0002-system-observation-sources.md:18"
+source = "docs/adr/0002-system-observation-sources.md:17"
 check = ["test live_native_argv_keeps_boundaries_withholds_environment_and_reads_real_open_file, live_empty_argv_zero_never_causes_environment_to_be_parsed_as_an_argument"]
 
 [[promise]]
 name = "ps-never-reconstructs-argv"
 says = "`ps` command text loses argument boundaries and is never used to reconstruct argv"
-source = "docs/adr/0002-system-observation-sources.md:18"
+source = "docs/adr/0002-system-observation-sources.md:17"
 check = ["test live_native_argv_keeps_boundaries_withholds_environment_and_reads_real_open_file"]
 
 [[promise]]
 name = "fs-usage-diagnostics-skip-report"
 says = "event-loss/collector diagnostics skip the report"
-source = "docs/adr/0002-system-observation-sources.md:20"
+source = "docs/adr/0002-system-observation-sources.md:19"
 check = ["test root_collects_read_and_write_paths_with_spaces_and_exact_requested_bytes, malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_readings"]
 
 [[promise]]
 name = "root-files-never-claimed"
 says = "never silently claim otherwise"
-source = "docs/adr/0002-system-observation-sources.md:21"
+source = "docs/adr/0002-system-observation-sources.md:20"
 check = ["test other_users_are_ps_only_and_every_skip_gives_the_root_line"]
 
 [[promise]]
 name = "disk-never-sums-descendants"
 says = "descendant APFS/container/volume Statistics are never added"
-source = "docs/adr/0002-system-observation-sources.md:25"
+source = "docs/adr/0002-system-observation-sources.md:9"
 check = ["test disk_never_sums_descendant_statistics"]
-
-[[promise]]
-name = "diskreap-never-executed"
-says = "The suggestion remains `diskreap scan`, never an action hostvitals executes"
-source = "docs/adr/0002-system-observation-sources.md:29"
-check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap"]
 
 [[promise]]
 name = "commands-only-observe"
@@ -240,7 +228,7 @@ kept_until = "2027-03-14"
 [[promise]]
 name = "each-invocation-distinct-report"
 says = "Each invocation keeps a distinct owner-only report under `$TMPDIR/hostvitals/`, summarizes those same bytes, and returns its path even when useful observations are partial"
-source = "docs/adr/0003-observe-only.md:7"
+source = "docs/adr/0013-profile-keeps-the-report-it-summarizes.md:5"
 check = ["test profile_answers_rankings_and_retains_exact_private_distinct_reports, live_ended_process_retains_the_same_report_that_was_summarized"]
 
 [[promise]]
@@ -258,7 +246,7 @@ check = ["test malformed_arguments_never_disclose_environment_in_output_diagnost
 [[promise]]
 name = "only-sanitized-args-cross"
 says = "only sanitized arguments cross its interface, and errors contain no raw argument-buffer bytes"
-source = "docs/adr/0003-observe-only.md:9"
+source = "docs/adr/0003-observe-only.md:11"
 check = ["test malformed_arguments_never_disclose_environment_in_output_diagnostics_or_error"]
 
 [[promise]]
@@ -305,7 +293,7 @@ check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_
 name = "now-bound-from-own-start"
 says = "`hostvitals now` answers within `--seconds` plus `NOW_COLLECTION_SECONDS` (5) seconds"
 source = "docs/adr/0009-now-answers-within-its-bound.md:3"
-check = ["test a_crowded_process_table_still_answers_machine_wide_readings_within_the_bound, own_age_is_the_time_since_this_test_process_started"]
+check = ["test a_crowded_process_table_still_answers_machine_wide_readings_within_the_bound, slow_window_snapshots_never_push_the_answer_past_its_bound, own_age_is_the_time_since_this_test_process_started"]
 
 [[promise]]
 name = "reads-stopped-before-deadline"
@@ -316,23 +304,23 @@ check = ["test a_read_stopped_at_the_bound_names_the_allowance_it_was_given"]
 [[promise]]
 name = "window-skipped-never-shortened"
 says = "a Window that cannot close is skipped with the bound as its reason, never shortened"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:5"
 check = ["test slow_window_snapshots_never_push_the_answer_past_its_bound"]
 
 [[promise]]
 name = "unreadable-table-nulls-rankings"
 says = "A process table that cannot be read by the deadline, or is missing or malformed, leaves `processes`, `apps`, `window_seconds` and every Ranking in `rankings` null with one `processes` skipped entry"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:7"
 check = ["test a_crowded_process_table_still_answers_machine_wide_readings_within_the_bound, malformed_or_failed_process_tables_skip_processes_instead_of_returning_partial_inventory"]
 
 [[promise]]
 name = "partial-table-never-answered"
 says = "A partial process table is never answered"
-source = "docs/adr/0009-now-answers-within-its-bound.md:3"
+source = "docs/adr/0009-now-answers-within-its-bound.md:7"
 check = ["test malformed_or_failed_process_tables_skip_processes_instead_of_returning_partial_inventory"]
 
 [[promise]]
 name = "doctor-times-ps-table"
 says = "`hostvitals doctor`'s `ps` check reads the whole table, times it, and when it takes `NOW_COLLECTION_SECONDS` or more names the time and that count"
-source = "docs/adr/0009-now-answers-within-its-bound.md:7"
+source = "docs/adr/0009-now-answers-within-its-bound.md:11"
 check = ["test doctor_times_the_process_table_read_and_counts_its_processes, doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need"]

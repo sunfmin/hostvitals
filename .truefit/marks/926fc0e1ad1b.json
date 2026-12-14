@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "**Keep the final table when only the first fails.**",
+  "source": "docs/adr/0009-now-answers-within-its-bound.md:19",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

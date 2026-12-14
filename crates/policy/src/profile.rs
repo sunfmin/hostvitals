@@ -56,7 +56,7 @@ pub fn summarize(text: &str, top: usize) -> Result<Summary, &'static str> {
     rank(paths, top, !complete)
 }
 
-// Keep the drain in its own control-flow graph: see docs/verification/flux-loop-joins.md.
+// Keep the drain in its own control-flow graph: ADR 0010.
 fn finish_graph(
     stack: &mut Vec<Node>,
     paths: &mut BTreeMap<Vec<String>, u64>,

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "A read-only macOS agent CLI for host and process observations: the one observer a Mac's other programs call instead of measuring the host themselves.",
+  "source": "README.md:3",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "`hostvitals now --seconds 3 --top 10` judges and measures host CPU, memory, disk, network and energy, every user's Processes, responsible App totals, mounted local volumes and Rankings in one Window, with Findings first.",
+  "source": "README.md:5",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

@@ -282,12 +282,24 @@ fn missing_denied_and_regressed_reads_are_explicit_skips() {
         "process-app",
         json!({"status":"available","data":{"pid":999,"app_pid":123}}),
     );
+    // Its cumulative CPU counter goes backwards across the window.
+    lab.write(
+        "ps",
+        json!({"stdout_readings":[row("0:03.00"),row("0:01.00")]}),
+    );
     let (out, a) = lab.run();
     assert!(out.status.success(), "{a}");
     assert_eq!(a["disk"]["read_bytes"], 400);
     assert!(a["disk"]["window_read_bytes"].is_null());
     assert!(a["disk"]["window_written_bytes"].is_null());
-    for field in ["threads", "cwd", "open_files", "sockets", "app"] {
+    for field in [
+        "threads",
+        "cwd",
+        "open_files",
+        "sockets",
+        "app",
+        "cpu_percent",
+    ] {
         assert!(a[field].is_null(), "{field}");
     }
     let skipped = a["skipped"].as_array().unwrap();
@@ -299,6 +311,12 @@ fn missing_denied_and_regressed_reads_are_explicit_skips() {
     assert!(
         skipped.iter().any(|s| s["measurement"] == "app"
             && s["reason"] == "invalid responsibility identity"
+            && s["fix"] == "hostvitals process 123 --seconds 1"),
+        "{a}"
+    );
+    assert!(
+        skipped.iter().any(|s| s["measurement"] == "cpu_percent"
+            && s["reason"] == "cumulative CPU counter regressed"
             && s["fix"] == "hostvitals process 123 --seconds 1"),
         "{a}"
     );

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Integration tests run the real binary with a cargo example standing in for each Apple CLI on `PATH`, and native fixtures in place of native reads ([ADR-0011](docs/adr/0011-fixtures-replace-only-what-a-test-names.md)). Build the stand-in with `cargo build --example probe-cli` before running one integration test; the gate builds it.",
+  "source": "README.md:28",
+  "why": "describes what a source, command or format is, or a rationale; the promise word is incidental and no behaviour is kept by it"
+}

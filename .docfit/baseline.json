@@ -1,33 +1,9 @@
 {
-  "README.md": {
-    "bytes": 17507,
-    "measurements": 3,
-    "paragraph": 1296,
-    "pointers": [
-      "host.json",
-      "ioreg-IOAccelerator.json",
-      "ioreg.json",
-      "ioreport.json",
-      "libproc.json",
-      "now-collection-seconds.json",
-      "now-host-0.json",
-      "now-host-1.json",
-      "now-power.json",
-      "process-app.json",
-      "process-count.json",
-      "process-owner.json",
-      "process-rusage-0.json",
-      "process-rusage-1.json",
-      "process-task.json",
-      "responsibility.json",
-      "rusage.json"
-    ]
-  },
   "crates/policy/tests/flux_call_graph.rs": {
     "local_refs": 1
   },
   "docs/adr/0002-system-observation-sources.md": {
-    "bytes": 7497,
+    "bytes": 7484,
     "local_refs": 3,
     "paragraph": 807
   },

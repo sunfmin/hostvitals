@@ -134,6 +134,15 @@
       "seconds": 1.522,
       "suite_seconds": 20.74,
       "reason": "Its time is the report past the real 32 MiB limit, which it checks stays whole on disk and is never summarized; sample.rs reads the retained file against that constant, so a smaller report would test no limit"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::process::live_empty_argv_zero_never_causes_environment_to_be_parsed_as_an_argument",
+      "kind": "slow-test",
+      "hash": "b93bd9c7d5dd99b1",
+      "seconds": 1.471,
+      "suite_seconds": 20.74,
+      "reason": "Its time is a real process exec'd with an empty argv[0], read by the real KERN_PROCARGS2 over process's shortest Window of one second; a fixture buffer is what the fixture tests already check, so a cheaper version would not read the real kernel layout"
     }
   ],
   "kept_spans": [

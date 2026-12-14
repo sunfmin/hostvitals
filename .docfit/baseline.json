@@ -2,10 +2,6 @@
   "crates/policy/tests/flux_call_graph.rs": {
     "local_refs": 1
   },
-  "docs/adr/0008-the-host-s-one-observer.md": {
-    "bytes": 3250,
-    "paragraph": 606
-  },
   "docs/adr/0009-now-answers-within-its-bound.md": {
     "bytes": 4394,
     "paragraph": 1385,

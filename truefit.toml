@@ -122,7 +122,7 @@ check = ["test network_uses_elapsed_time_handles_column_order_and_breaks_ties_by
 name = "every-local-volume-reported"
 says = "Every local volume reported by `df -a -l -k -P` retains filesystem and mount identity, checked size/available bytes and free share"
 source = "README.md:49"
-check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap, a_filesystem_name_with_spaces_keeps_every_volume"]
+check = ["test every_local_volume_has_capacity_and_only_strictly_low_free_space_suggests_diskreap, volumes_read_a_captured_df_report_whose_filesystem_names_have_spaces"]
 
 [[promise]]
 name = "low-free-suggests-diskreap-never-runs-it"

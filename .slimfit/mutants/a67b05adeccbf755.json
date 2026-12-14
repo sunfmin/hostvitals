@@ -1,0 +1,7 @@
+{
+  "tree": "d189293fd55138a7a9de5ceeca30a6da828423f8+d1fba762150c532c",
+  "picker": "codex:01a2758d-b1d0-78c2-8922-4b002c506241:default",
+  "author": "claude-code:19f95389-9735-52e5-a3c1-29da1111be0e:opus",
+  "none": "Returning a default answer bypasses sampling entirely and does not exercise whether the first timestamp is captured before the reader starts.",
+  "added_lines": 9
+}

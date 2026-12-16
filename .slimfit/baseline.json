@@ -203,6 +203,15 @@
       "seconds": 1.495,
       "suite_seconds": 16.954,
       "reason": "Its time is the real doctor run on the real host: every native interface (rusage, libproc, IOReport with its 50ms energy probe, responsibility) and the real host programs; a fixture would test none of that"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::live_now_reads_host_and_every_user_without_root",
+      "kind": "slow-test",
+      "hash": "73da5c11d1291c64",
+      "seconds": 1.039,
+      "suite_seconds": 16.954,
+      "reason": "Its time is a real one-second now window over the real host, every user's processes and the real ps, nettop, top and df, read without root; that live read is what it checks"
     }
   ],
   "kept_files": [

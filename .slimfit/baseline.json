@@ -238,6 +238,14 @@
       "commits_90d": 18,
       "commits_total": 18,
       "reason": "It is the clap command tree whose doc comments are the manual's one home (agent-cli: help is the only manual); every change to what a command answers changes its help here by design, and its code is only the parser declarations"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/ps.rs",
+      "prod_lines": 122,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "Already deep: one snapshot() over a private parser of ps's fields (signed uid, [[d-]h:]m:s.cc CPU time, lstart, ucomm); its churn is fixes to that parsing, each hidden behind the same interface, so nothing is worth changing"
     }
   ],
   "kept_spans": [

@@ -183,6 +183,15 @@
       "function": "sysctl",
       "hash": "1fd19d5f432eea1d",
       "reason": "sysctl refuses only when the kernel refuses one of the fixed integer sysctls its callers name, or answers another size: only the real host reaches it, so a fast test could run the helper on a made-up name but not assert what read() decides from it"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/direct/ioreport.rs",
+      "start": 355,
+      "end": 359,
+      "function": "read (closure)",
+      "hash": "607666393ea5e7eb",
+      "reason": "The success path of ioreport::read runs only against the real host's IOReport Energy Model (a live subscription, two samples 50ms apart): no fixture reaches it, so a fast test could only run it, not assert what it decides; doctor's real-host smoke exercises it."
     }
   ],
   "measured": {

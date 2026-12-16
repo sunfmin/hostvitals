@@ -170,6 +170,30 @@
       "test": "hostvitals::tools::df::tests::a_row_with_no_measurement_run_or_no_absolute_mount_is_refused",
       "hash": "8e4304423fb01d0c",
       "reason": "The only check that a row with no mount or a relative mount is refused; now.rs's volume test reads well-formed reports only, and the malformed-report test covers a truncated row, not these two"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::busy_report_ranks_exclusive_paths_and_combines_top_frames_across_threads",
+      "hash": "d2f353f30a2f09da",
+      "reason": "Its busy fixture's hot-path ranking and cross-thread top-frame sums are asserted nowhere else; the waiting test reads a small inline report with neither"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::ended_process_keeps_observed_stacks_and_missing_footer_is_partial",
+      "hash": "19d7dd0247f0fc41",
+      "reason": "Its ended-process fixture and the truncated-footer partial flag are asserted nowhere else; the live test checks the report is retained, not these counts"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::mostly_waiting_is_explicit_and_waits_do_not_masquerade_as_hot_paths",
+      "hash": "ea090b1a595d58d0",
+      "reason": "Its waiting fixture checks mostly_waiting true at 90 of 100 and that the wait frame tops top_frames; the strict-majority test checks the false side at exactly half, a different setup"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::waiting_requires_a_kernel_wait_symbol_and_a_strict_majority",
+      "hash": "5e0bed64a533790f",
+      "reason": "It checks that a wait needs a kernel-library symbol and a strict majority (5 of 10 is not mostly waiting); the ended-process test's fixture is all waits and asserts neither boundary"
     }
   ],
   "kept_files": [

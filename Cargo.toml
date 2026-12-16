@@ -15,7 +15,7 @@ repository = "https://github.com/sunfmin/hostvitals"
 flux-rs = { git = "https://github.com/flux-rs/flux.git", rev = "a7994160c2d4a5bddcce2581b642ca3b779068fa" }
 flux-core = { git = "https://github.com/flux-rs/flux.git", rev = "a7994160c2d4a5bddcce2581b642ca3b779068fa" }
 flux-alloc = { git = "https://github.com/flux-rs/flux.git", rev = "a7994160c2d4a5bddcce2581b642ca3b779068fa" }
-agent-help = { git = "https://github.com/sunfmin/agent-cli.git", rev = "f8531862e69454540fe0fdd2d2af0ffc1b1dc093" }
+agent-help = { git = "https://github.com/sunfmin/agent-cli.git", rev = "87e400269063d298282af8fbe765bf97a55db917" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 clap = { version = "4.5", features = ["derive", "env"] }

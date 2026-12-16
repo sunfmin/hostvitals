@@ -146,6 +146,12 @@
       "seconds": 1.4500000000000002,
       "suite_seconds": 20.74,
       "reason": "Its time is a real process with real arguments, environment and an open file, read by KERN_PROCARGS2, rusage, libproc and lsof over process's shortest Window of one second; only the live host shows the native layouts and lsof's real output"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::overflowing_app_sums_are_unknown_without_hiding_the_independent_direction_or_host",
+      "hash": "92e00e91a6ba5a11",
+      "reason": "It checks overflowing app energy and disk-read sums (u64::MAX reads, 1e308 energy) that process_disk_uses_two_readings asserts nothing about; folding its overflowing rusage and top fixtures into that test would change every ranking and app sum the other checks"
     }
   ],
   "kept_files": [

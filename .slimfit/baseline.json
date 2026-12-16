@@ -152,6 +152,12 @@
       "test": "hostvitals::now::overflowing_app_sums_are_unknown_without_hiding_the_independent_direction_or_host",
       "hash": "92e00e91a6ba5a11",
       "reason": "It checks overflowing app energy and disk-read sums (u64::MAX reads, 1e308 energy) that process_disk_uses_two_readings asserts nothing about; folding its overflowing rusage and top fixtures into that test would change every ranking and app sum the other checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::memory::memory_answers_one_json_object_with_all_sections_and_requested_top",
+      "hash": "b4dbc10feadb9fc0",
+      "reason": "It checks the available footprint bytes, --top and the default top of 15, which footprint_failure_preserves_vmmap cannot: that test's footprint fixture fails, so folding the two would change what each checks"
     }
   ],
   "kept_files": [

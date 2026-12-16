@@ -158,6 +158,12 @@
       "test": "hostvitals::memory::memory_answers_one_json_object_with_all_sections_and_requested_top",
       "hash": "b4dbc10feadb9fc0",
       "reason": "It checks the available footprint bytes, --top and the default top of 15, which footprint_failure_preserves_vmmap cannot: that test's footprint fixture fails, so folding the two would change what each checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::redaction::secret_values_are_withheld_and_nonsecret_arguments_are_exact",
+      "hash": "fc3bb3804bb703da",
+      "reason": "A property test over every secret flag spelling (API_KEY, client-secret, case) and values with spaces, '=' and non-ASCII, and that public arguments pass exactly; the example test checks empty and flag-like values only, so neither's assertions map onto the other"
     }
   ],
   "kept_files": [

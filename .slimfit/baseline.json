@@ -192,6 +192,15 @@
       "function": "read (closure)",
       "hash": "607666393ea5e7eb",
       "reason": "The success path of ioreport::read runs only against the real host's IOReport Energy Model (a live subscription, two samples 50ms apart): no fixture reaches it, so a fast test could only run it, not assert what it decides; doctor's real-host smoke exercises it."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/sample.rs",
+      "start": 83,
+      "end": 89,
+      "function": "report_path",
+      "hash": "51921bca56c4ceac",
+      "reason": "These lines retry a name collision and give up after 100: the directory name holds the pid and a nanosecond timestamp read inside report_path, so no fast test can make a collision or exhaust the attempts deterministically; only the real filesystem reaches them"
     }
   ],
   "measured": {

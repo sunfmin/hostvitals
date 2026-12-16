@@ -194,6 +194,15 @@
       "test": "hostvitals-policy::profile::waiting_requires_a_kernel_wait_symbol_and_a_strict_majority",
       "hash": "5e0bed64a533790f",
       "reason": "It checks that a wait needs a kernel-library symbol and a strict majority (5 of 10 is not mostly waiting); the ended-process test's fixture is all waits and asserts neither boundary"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::real_host_smoke_has_bounded_native_observations",
+      "kind": "slow-test",
+      "hash": "ab3e4a35ec74f917",
+      "seconds": 1.495,
+      "suite_seconds": 16.954,
+      "reason": "Its time is the real doctor run on the real host: every native interface (rusage, libproc, IOReport with its 50ms energy probe, responsibility) and the real host programs; a fixture would test none of that"
     }
   ],
   "kept_files": [

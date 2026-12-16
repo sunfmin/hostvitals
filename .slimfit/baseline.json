@@ -2,12 +2,12 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10179,
-      "tests": 138,
+      "test_lines": 10224,
+      "tests": 137,
       "failures": 0,
       "test_seconds": 16.734,
-      "covered_lines": 3585,
-      "uncovered_lines": 149
+      "covered_lines": 3598,
+      "uncovered_lines": 136
     }
   },
   "loosened": [],
@@ -164,6 +164,12 @@
       "test": "hostvitals-policy::redaction::secret_values_are_withheld_and_nonsecret_arguments_are_exact",
       "hash": "fc3bb3804bb703da",
       "reason": "A property test over every secret flag spelling (API_KEY, client-secret, case) and values with spaces, '=' and non-ASCII, and that public arguments pass exactly; the example test checks empty and flag-like values only, so neither's assertions map onto the other"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::tools::df::tests::a_row_with_no_measurement_run_or_no_absolute_mount_is_refused",
+      "hash": "8e4304423fb01d0c",
+      "reason": "The only check that a row with no mount or a relative mount is refused; now.rs's volume test reads well-formed reports only, and the malformed-report test covers a truncated row, not these two"
     }
   ],
   "kept_files": [
@@ -223,8 +229,8 @@
   ],
   "measured": {
     "rust": {
-      "uncovered_lines": 149,
-      "test_seconds": 16.734
+      "uncovered_lines": 136,
+      "test_seconds": 17.092
     }
   }
 }

@@ -122,68 +122,55 @@ fn bytes(text: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Volume, parse};
+    use super::parse;
 
     const HEADER: &str = "Filesystem 1024-blocks Used Available Capacity Mounted on\n";
 
-    fn only(row: &str) -> Volume {
-        let mut volumes = parse(&format!("{HEADER}{row}\n")).unwrap();
-        assert_eq!(volumes.len(), 1);
-        volumes.remove(0)
-    }
-
+    /// Each row is one df line: its filesystem and mount point are read whole, spaces and
+    /// all, by where the run of measurements sits; a `-` measurement stays unknown.
     #[test]
-    fn a_filesystem_name_with_spaces_is_read_whole() {
-        let v = only(
-            "devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/  1073741824         0 1073741824     0%    /Users/someone/Library/Developer/CoreDevice/DeviceFS",
-        );
-        assert_eq!(
-            v.filesystem,
-            "devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/"
-        );
-        assert_eq!(
-            v.mount_point,
-            "/Users/someone/Library/Developer/CoreDevice/DeviceFS"
-        );
-        assert_eq!(v.size_bytes, Some(1073741824 * 1024));
-        assert_eq!(v.free_bytes, Some(1073741824 * 1024));
-    }
-
-    #[test]
-    fn a_mount_point_with_spaces_is_read_whole() {
-        let v = only("/dev/disk4s1  1000  400  600    40%    /Volumes/My  Disk 2");
-        assert_eq!(v.filesystem, "/dev/disk4s1");
-        assert_eq!(v.mount_point, "/Volumes/My  Disk 2");
-        assert_eq!(v.size_bytes, Some(1024000));
-        assert_eq!(v.free_bytes, Some(614400));
-    }
-
-    #[test]
-    fn spaces_on_both_sides_are_told_apart_by_the_measurement_run() {
-        let v = only("//someone@nas/Shared Media 2  2000 1000 1000 50% /Volumes/Shared Media 2");
-        assert_eq!(v.filesystem, "//someone@nas/Shared Media 2");
-        assert_eq!(v.mount_point, "/Volumes/Shared Media 2");
-        assert_eq!(v.size_bytes, Some(2048000));
-    }
-
-    #[test]
-    fn unknown_measurements_stay_unknown() {
-        let v = only("/dev/unknown - - - - /Volumes/unknown");
-        assert_eq!(v.mount_point, "/Volumes/unknown");
-        assert_eq!((v.size_bytes, v.free_bytes), (None, None));
-    }
-
-    #[test]
-    fn a_captured_report_with_the_coredevice_mount_reads_every_volume() {
-        let volumes = parse(include_str!("../../tests/fixtures/df-coredevice.txt")).unwrap();
-        assert_eq!(volumes.len(), 15);
-        assert!(volumes.iter().any(|v| v.mount_point == "/"));
-        let device = volumes
-            .iter()
-            .find(|v| v.mount_point == "/Users/someone/Library/Developer/CoreDevice/DeviceFS")
-            .unwrap();
-        assert!(device.filesystem.starts_with("devices -- file:///"));
-        assert!(volumes.iter().all(|v| v.size_bytes.is_some()));
+    fn each_row_reads_its_filesystem_mount_and_measurements_whole() {
+        for (row, filesystem, mount_point, size_bytes, free_bytes) in [
+            (
+                "devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/  1073741824         0 1073741824     0%    /Users/someone/Library/Developer/CoreDevice/DeviceFS",
+                "devices -- file:///Users/someone/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/",
+                "/Users/someone/Library/Developer/CoreDevice/DeviceFS",
+                Some(1073741824 * 1024),
+                Some(1073741824 * 1024),
+            ),
+            (
+                "/dev/disk4s1  1000  400  600    40%    /Volumes/My  Disk 2",
+                "/dev/disk4s1",
+                "/Volumes/My  Disk 2",
+                Some(1024000),
+                Some(614400),
+            ),
+            (
+                "//someone@nas/Shared Media 2  2000 1000 1000 50% /Volumes/Shared Media 2",
+                "//someone@nas/Shared Media 2",
+                "/Volumes/Shared Media 2",
+                Some(2048000),
+                Some(1024000),
+            ),
+            (
+                "/dev/unknown - - - - /Volumes/unknown",
+                "/dev/unknown",
+                "/Volumes/unknown",
+                None,
+                None,
+            ),
+        ] {
+            let mut volumes = parse(&format!("{HEADER}{row}\n")).unwrap();
+            assert_eq!(volumes.len(), 1, "{row}");
+            let v = volumes.remove(0);
+            assert_eq!(v.filesystem, filesystem, "{row}");
+            assert_eq!(v.mount_point, mount_point, "{row}");
+            assert_eq!(
+                (v.size_bytes, v.free_bytes),
+                (size_bytes, free_bytes),
+                "{row}"
+            );
+        }
     }
 
     #[test]

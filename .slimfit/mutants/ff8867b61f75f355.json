@@ -1,0 +1,37 @@
+{
+  "tree": "581b2ae5719b59a8669e795d02e2d2d76c338104+d1fba762150c532c",
+  "picker": "codex:01a2808c-e478-7312-97e9-8ccfddcd31fd:default",
+  "author": "claude-code:ebe0ac9c-e06b-5c26-a639-eff2bdd3582c:opus",
+  "picks": {
+    "rust": [
+      {
+        "name": "crates/cli/src/tools/df.rs:51:46: replace > with >= in parse",
+        "why": "The merged rows assert byte counts even when free equals size, so they may miss a change in how the parser classifies equality.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "crates/cli/src/tools/df.rs:102:41: replace && with || in row",
+        "why": "The merged rows each have a clear measurement run, leaving room for a partly matching run in a filesystem name to be accepted.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "crates/policy/src/disk.rs:22:42: replace > with >= in free_share",
+        "why": "The unknown row uses dashes, so it would miss a zero-size volume with zero free bytes reaching the division.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      }
+    ]
+  },
+  "removed_tests": {
+    "rust": [
+      "crates/cli/src/tools/df.rs:136: a_filesystem_name_with_spaces_is_read_whole",
+      "crates/cli/src/tools/df.rs:153: a_mount_point_with_spaces_is_read_whole",
+      "crates/cli/src/tools/df.rs:162: spaces_on_both_sides_are_told_apart_by_the_measurement_run",
+      "crates/cli/src/tools/df.rs:170: unknown_measurements_stay_unknown",
+      "crates/cli/src/tools/df.rs:177: a_captured_report_with_the_coredevice_mount_reads_every_volume"
+    ]
+  },
+  "added_lines": 0
+}

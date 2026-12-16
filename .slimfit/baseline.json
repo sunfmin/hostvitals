@@ -2,12 +2,12 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10179,
+      "test_lines": 10257,
       "tests": 138,
       "failures": 0,
-      "test_seconds": 16.734,
-      "covered_lines": 3585,
-      "uncovered_lines": 149
+      "test_seconds": 16.525,
+      "covered_lines": 3598,
+      "uncovered_lines": 136
     }
   },
   "loosened": [],
@@ -146,6 +146,72 @@
       "seconds": 1.4500000000000002,
       "suite_seconds": 20.74,
       "reason": "Its time is a real process with real arguments, environment and an open file, read by KERN_PROCARGS2, rusage, libproc and lsof over process's shortest Window of one second; only the live host shows the native layouts and lsof's real output"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::overflowing_app_sums_are_unknown_without_hiding_the_independent_direction_or_host",
+      "hash": "92e00e91a6ba5a11",
+      "reason": "It checks overflowing app energy and disk-read sums (u64::MAX reads, 1e308 energy) that process_disk_uses_two_readings asserts nothing about; folding its overflowing rusage and top fixtures into that test would change every ranking and app sum the other checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::memory::memory_answers_one_json_object_with_all_sections_and_requested_top",
+      "hash": "b4dbc10feadb9fc0",
+      "reason": "It checks the available footprint bytes, --top and the default top of 15, which footprint_failure_preserves_vmmap cannot: that test's footprint fixture fails, so folding the two would change what each checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::redaction::secret_values_are_withheld_and_nonsecret_arguments_are_exact",
+      "hash": "fc3bb3804bb703da",
+      "reason": "A property test over every secret flag spelling (API_KEY, client-secret, case) and values with spaces, '=' and non-ASCII, and that public arguments pass exactly; the example test checks empty and flag-like values only, so neither's assertions map onto the other"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::tools::df::tests::a_row_with_no_measurement_run_or_no_absolute_mount_is_refused",
+      "hash": "8e4304423fb01d0c",
+      "reason": "The only check that a row with no mount or a relative mount is refused; now.rs's volume test reads well-formed reports only, and the malformed-report test covers a truncated row, not these two"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::busy_report_ranks_exclusive_paths_and_combines_top_frames_across_threads",
+      "hash": "d2f353f30a2f09da",
+      "reason": "Its busy fixture's hot-path ranking and cross-thread top-frame sums are asserted nowhere else; the waiting test reads a small inline report with neither"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::ended_process_keeps_observed_stacks_and_missing_footer_is_partial",
+      "hash": "19d7dd0247f0fc41",
+      "reason": "Its ended-process fixture and the truncated-footer partial flag are asserted nowhere else; the live test checks the report is retained, not these counts"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::mostly_waiting_is_explicit_and_waits_do_not_masquerade_as_hot_paths",
+      "hash": "ea090b1a595d58d0",
+      "reason": "Its waiting fixture checks mostly_waiting true at 90 of 100 and that the wait frame tops top_frames; the strict-majority test checks the false side at exactly half, a different setup"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::profile::waiting_requires_a_kernel_wait_symbol_and_a_strict_majority",
+      "hash": "5e0bed64a533790f",
+      "reason": "It checks that a wait needs a kernel-library symbol and a strict majority (5 of 10 is not mostly waiting); the ended-process test's fixture is all waits and asserts neither boundary"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::real_host_smoke_has_bounded_native_observations",
+      "kind": "slow-test",
+      "hash": "ab3e4a35ec74f917",
+      "seconds": 1.495,
+      "suite_seconds": 16.954,
+      "reason": "Its time is the real doctor run on the real host: every native interface (rusage, libproc, IOReport with its 50ms energy probe, responsibility) and the real host programs; a fixture would test none of that"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::live_now_reads_host_and_every_user_without_root",
+      "kind": "slow-test",
+      "hash": "73da5c11d1291c64",
+      "seconds": 1.039,
+      "suite_seconds": 16.954,
+      "reason": "Its time is a real one-second now window over the real host, every user's processes and the real ps, nettop, top and df, read without root; that live read is what it checks"
     }
   ],
   "kept_files": [
@@ -172,6 +238,14 @@
       "commits_90d": 18,
       "commits_total": 18,
       "reason": "It is the clap command tree whose doc comments are the manual's one home (agent-cli: help is the only manual); every change to what a command answers changes its help here by design, and its code is only the parser declarations"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/ps.rs",
+      "prod_lines": 122,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "Already deep: one snapshot() over a private parser of ps's fields (signed uid, [[d-]h:]m:s.cc CPU time, lstart, ucomm); its churn is fixes to that parsing, each hidden behind the same interface, so nothing is worth changing"
     }
   ],
   "kept_spans": [
@@ -183,12 +257,30 @@
       "function": "sysctl",
       "hash": "1fd19d5f432eea1d",
       "reason": "sysctl refuses only when the kernel refuses one of the fixed integer sysctls its callers name, or answers another size: only the real host reaches it, so a fast test could run the helper on a made-up name but not assert what read() decides from it"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/direct/ioreport.rs",
+      "start": 355,
+      "end": 359,
+      "function": "read (closure)",
+      "hash": "607666393ea5e7eb",
+      "reason": "The success path of ioreport::read runs only against the real host's IOReport Energy Model (a live subscription, two samples 50ms apart): no fixture reaches it, so a fast test could only run it, not assert what it decides; doctor's real-host smoke exercises it."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/sample.rs",
+      "start": 83,
+      "end": 89,
+      "function": "report_path",
+      "hash": "51921bca56c4ceac",
+      "reason": "These lines retry a name collision and give up after 100: the directory name holds the pid and a nanosecond timestamp read inside report_path, so no fast test can make a collision or exhaust the attempts deterministically; only the real filesystem reaches them"
     }
   ],
   "measured": {
     "rust": {
-      "uncovered_lines": 149,
-      "test_seconds": 16.734
+      "uncovered_lines": 136,
+      "test_seconds": 16.525
     }
   }
 }

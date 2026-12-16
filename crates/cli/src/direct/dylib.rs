@@ -38,3 +38,18 @@ impl Drop for Library {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Library;
+
+    #[test]
+    fn a_symbol_the_library_lacks_is_named_as_no_longer_answering() {
+        let library = Library::open(c"/usr/lib/libSystem.B.dylib").unwrap();
+        assert!(library.symbol(c"getpid").is_ok());
+        assert_eq!(
+            library.symbol(c"hostvitals_no_such_interface").unwrap_err(),
+            "interface hostvitals_no_such_interface no longer answers"
+        );
+    }
+}

@@ -133,3 +133,18 @@ fn parse(bytes: &[u8]) -> Result<Vec<String>, &'static str> {
     // Never scan, decode or include the environment suffix in a diagnostic.
     Ok(hostvitals_policy::redaction::redact(&arguments))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Reading, Source, read};
+
+    #[test]
+    fn a_pid_the_kernel_refuses_names_kern_procargs2_and_its_cause() {
+        // macOS never assigns a pid above 99999, so no process can answer this one.
+        let Reading::Unavailable { reason } = read(&Source(None), 99_999_999) else {
+            panic!("arguments read for a pid no process can have")
+        };
+        assert!(reason.starts_with("KERN_PROCARGS2: "), "{reason}");
+        assert!(reason.len() > "KERN_PROCARGS2: ".len(), "{reason}");
+    }
+}

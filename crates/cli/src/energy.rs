@@ -121,3 +121,35 @@ pub(crate) fn thermal(skipped: &mut Vec<Value>, judgements: &mut Vec<Value>) -> 
 fn skip(skipped: &mut Vec<Value>, measurement: &str, reason: String) {
     skipped.push(json!({"measurement":measurement,"count":1,"reason":reason,"fix":"PATH=/usr/bin:/bin:/usr/sbin:/sbin:$PATH hostvitals doctor && hostvitals now"}));
 }
+
+#[cfg(test)]
+mod tests {
+    use super::power;
+    use crate::direct::{Reading, ioreport::Power};
+    use serde_json::json;
+
+    #[test]
+    fn an_invalid_ioreport_window_is_skipped_power_not_a_rate() {
+        for window_seconds in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            let mut skipped = Vec::new();
+            let answer = power(
+                Reading::Available {
+                    data: Power {
+                        window_seconds,
+                        energy: Vec::new(),
+                        gpu_states: Vec::new(),
+                    },
+                },
+                &mut skipped,
+            );
+            assert_eq!(
+                answer,
+                json!({"window_seconds":null,"cpu_watts":null,"gpu_watts":null,"ane_watts":null,"gpu_active_share":null}),
+                "{window_seconds}"
+            );
+            assert_eq!(skipped.len(), 1, "{window_seconds}");
+            assert_eq!(skipped[0]["measurement"], "power");
+            assert_eq!(skipped[0]["reason"], "IOReport returned an invalid window");
+        }
+    }
+}

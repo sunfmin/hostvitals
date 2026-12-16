@@ -1574,48 +1574,37 @@ fn network_churn_and_regressions_are_null_and_do_not_form_partial_app_or_host_ra
 
 #[test]
 fn network_failures_skip_only_network_and_never_accept_a_partial_or_invented_report() {
-    for text in [
-        "",
-        "permission denied",
-        ",bytes_in,bytes_out,\none.1,10,20,\nbroken\n",
-        ",bytes_in,bytes_out,\none.1,10,20,\none.1,10,20,\n",
-        ",bytes_in,bytes_out,\none.1,18446744073709551616,20,\n",
-        ",bytes_in,bytes_out,\none.1,-1,20,\n",
-        ",bytes_in,bytes_out,\none.1,+1,20,\n",
-        ",bytes_in,bytes_out,\none.1,1 KiB,20,\n",
-        ",bytes_in,bytes_out,\none.1,10,\n",
-        ",bytes_in,bytes_out,\none.4294967296,10,20,\n",
-        ",bytes_in,other,\none.1,10,20,\n",
-    ] {
-        let rows = row(1, 501, "0:00.00", 1, "/one");
-        let lab = Lab::new(rows.clone(), rows);
-        lab.process(1, 1);
-        lab.write(
-            "nettop",
-            json!({"stdout_readings":[",bytes_in,bytes_out,\none.1,10,20,\n",text]}),
-        );
-        let a = lab.answer();
-        assert!(a["host"]["network"]["window_seconds"].is_null(), "{text}");
-        assert!(
-            a["processes"][0]["network"]["bytes_in_per_second"].is_null(),
-            "{text}"
-        );
-        assert_eq!(a["rankings"]["processes_by_network_in"], json!([]));
-        assert_eq!(a["processes"][0]["cpu_percent"], 0.0);
-        let skipped = a["skipped"].as_array().unwrap();
-        let network = skipped
-            .iter()
-            .find(|s| s["measurement"] == "network")
-            .unwrap();
-        assert_eq!(network["count"], 2);
-        assert!(network["reason"].as_str().unwrap().contains("nettop"));
-        assert!(
-            network["fix"]
-                .as_str()
-                .unwrap()
-                .contains("hostvitals doctor")
-        );
-    }
+    // Each malformed report nettop can give is refused by network::parse (the policy
+    // crate's network test); one of them shows how now answers any refusal.
+    let text = ",bytes_in,bytes_out,\none.1,10,20,\nbroken\n";
+    let rows = row(1, 501, "0:00.00", 1, "/one");
+    let lab = Lab::new(rows.clone(), rows);
+    lab.process(1, 1);
+    lab.write(
+        "nettop",
+        json!({"stdout_readings":[",bytes_in,bytes_out,\none.1,10,20,\n",text]}),
+    );
+    let a = lab.answer();
+    assert!(a["host"]["network"]["window_seconds"].is_null(), "{text}");
+    assert!(
+        a["processes"][0]["network"]["bytes_in_per_second"].is_null(),
+        "{text}"
+    );
+    assert_eq!(a["rankings"]["processes_by_network_in"], json!([]));
+    assert_eq!(a["processes"][0]["cpu_percent"], 0.0);
+    let skipped = a["skipped"].as_array().unwrap();
+    let network = skipped
+        .iter()
+        .find(|s| s["measurement"] == "network")
+        .unwrap();
+    assert_eq!(network["count"], 2);
+    assert!(network["reason"].as_str().unwrap().contains("nettop"));
+    assert!(
+        network["fix"]
+            .as_str()
+            .unwrap()
+            .contains("hostvitals doctor")
+    );
     let rows = row(1, 501, "0:00.00", 1, "/one");
     let lab = Lab::new(rows.clone(), rows);
     lab.process(1, 1);

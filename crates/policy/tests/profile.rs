@@ -106,6 +106,12 @@ fn thread_named_functions_remain_frames_and_blank_frames_are_rejected() {
         summary.hot_paths[0].frames,
         ["Thread_worker (in worker)", "crunch (in worker)"]
     );
+    // Without an image, only `Thread_` and a nonempty all-digit identity is a thread header.
+    for frame in ["Thread_", "Thread_x"] {
+        let report = format!("Call graph:\n    10 Thread_1\n      10 {frame}\nBinary Images:\n");
+        let summary = summarize(&report, 10).unwrap_or_else(|e| panic!("{frame}: {e}"));
+        assert_eq!(summary.hot_paths[0].frames, [frame], "{frame}");
+    }
     assert_eq!(
         summarize("Call graph:\n    10 \nBinary Images:\n", 10).unwrap_err(),
         "missing sample frame"

@@ -1,0 +1,52 @@
+{
+  "tree": "4a9103d9daf032b8749373836c1ba04cb0a57960+48187572cdc16a4c",
+  "picker": "codex:01a28ad5-90d8-71b1-b8e7-039c12af5145:default",
+  "author": "claude-code:771ff20e-749d-5e5f-933f-03a56b450421:opus",
+  "picks": {
+    "rust": [
+      {
+        "name": "crates/policy/src/disk.rs:53:40: replace match guard same with true in process_change",
+        "why": "The deleted policy test supplied two valid readings with mismatched identity directly, while the CLI may discard the baseline before reaching this guard.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "crates/policy/src/disk.rs:77:26: replace || with && in host_change",
+        "why": "The parser now rejects empty inventories upstream, potentially masking whether host_change independently rejects empty or mismatched inventories.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "crates/policy/src/lib.rs:23:21: replace && with || in counter_delta",
+        "why": "Checks whether the remaining callers independently enforce counter identity and monotonicity after both direct disk tests were removed.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "crates/policy/src/profile.rs:81:36: replace || with && in add_row",
+        "why": "The merged graph fixtures exercise ordinary rows and inconsistent counts but may miss inputs satisfying only one side of this row guard.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "crates/policy/src/profile.rs:99:46: replace && with || in add_row",
+        "why": "The repeated parent-child fixture may leave this conjunction untested when only one of its conditions holds.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "removed_tests": {
+    "rust": [
+      "crates/policy/tests/disk.rs:12: host_subtracts_exact_counters_by_identity_before_summing",
+      "crates/policy/tests/disk.rs:77: process_requires_two_matching_readings_and_monotonic_directions",
+      "crates/policy/tests/findings.rs:13: pressure_warns_at_warn_and_above_but_not_below",
+      "crates/policy/tests/findings.rs:31: swap_must_be_strictly_past_eighty_percent",
+      "crates/policy/tests/findings.rs:41: resident_memory_must_be_strictly_past_ten_percent_of_the_host",
+      "crates/policy/tests/findings.rs:59: cpu_requires_at_least_one_core_across_the_actual_window",
+      "crates/policy/tests/findings.rs:142: unknown_pressure_is_never_judged_as_a_finding",
+      "crates/policy/tests/flux_call_graph.rs:50: stack_drain_still_propagates_inconsistent_counts"
+    ]
+  },
+  "added_lines": 0
+}

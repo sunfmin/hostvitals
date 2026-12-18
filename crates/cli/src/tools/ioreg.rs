@@ -248,3 +248,35 @@ fn text(reader: &mut Reader<&[u8]>, name: &str) -> Result<String, String> {
         .map(|s| s.into_owned())
         .map_err(|e| format!("ioreg XML text: {e}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::parse;
+
+    #[test]
+    fn malformed_or_ambiguous_storage_inventories_are_refused() {
+        let driver = "<dict><key>IOObjectClass</key><string>IOBlockStorageDriver</string>\
+                      <key>IORegistryEntryID</key><integer>1</integer>\
+                      <key>Statistics</key><dict>\
+                      <key>Bytes (Read)</key><integer>100</integer>\
+                      <key>Bytes (Write)</key><integer>200</integer></dict></dict>";
+        let inventory = |entries: &str| format!("<plist><array>{entries}</array></plist>");
+        let good = inventory(driver);
+        assert_eq!(parse(good.as_bytes()).unwrap()[&1].read_bytes, Some(100));
+        for report in [
+            String::new(),
+            "permission denied".into(),
+            inventory(""),
+            inventory(&driver.repeat(2)),
+            good.replace("IORegistryEntryID", "MissingIdentity"),
+            good.replace("IOBlockStorageDriver", "OtherClass"),
+            good.replace(
+                "<integer>1</integer>",
+                "<integer>1</integer><key>IORegistryEntryID</key><integer>2</integer>",
+            ),
+            format!("{good}<plist><array/></plist>"),
+        ] {
+            assert!(parse(report.as_bytes()).is_err(), "accepted {report:?}");
+        }
+    }
+}

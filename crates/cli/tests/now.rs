@@ -216,63 +216,41 @@ fn disk_reports_directional_host_rates_using_its_actual_interval() {
 #[test]
 fn disk_invalid_inventories_and_source_failures_skip_host_without_losing_other_measurements() {
     let good = registry(&[(1, Some(100), Some(200))]);
-    let bad = [
-        String::new(),
-        "permission denied".into(),
-        registry(&[]),
-        good.trim_end_matches("</plist>").into(),
-        registry(&[(1, Some(110), Some(220)), (1, Some(110), Some(220))]),
-        registry(&[(2, Some(110), Some(220))]),
-        registry(&[(1, Some(110), Some(220)), (2, Some(0), Some(0))]),
-        good.replace("IORegistryEntryID", "MissingIdentity"),
-        good.replace("IOBlockStorageDriver", "OtherClass"),
-        good.replace(
-            "<integer>1</integer>",
-            "<integer>1</integer><key>IORegistryEntryID</key><integer>2</integer>",
+    // The parser tests cover malformed plists. Run the full Window for a
+    // failed parse, replaced or added drivers, and a failed command.
+    let readings = |after: String| json!({"stdout_readings":[good,after]});
+    for (state, complete_window) in [
+        (readings(good.trim_end_matches("</plist>").into()), false),
+        (readings(registry(&[(2, Some(110), Some(220))])), true),
+        (
+            readings(registry(&[
+                (1, Some(110), Some(220)),
+                (2, Some(0), Some(0)),
+            ])),
+            true,
         ),
-        good.replace(
-            "</plist>",
-            "</plist><plist version=\"1.0\"><array/></plist>",
-        ),
-    ];
-    for text in bad {
+        (json!({"exit_code":77,"stderr":"denied"}), false),
+    ] {
         let rows = row(1, 501, "0:00.00", 1, "/one");
         let lab = Lab::new(rows.clone(), rows);
         lab.process(1, 1);
-        lab.write("ioreg", json!({"stdout_readings":[good,text]}));
+        lab.write("ioreg", state);
         let a = lab.answer();
-        assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());
-        assert!(a["host"]["disk"]["written_bytes_per_second"].is_null());
+        let disk = &a["host"]["disk"];
+        assert_eq!(disk["window_seconds"].is_null(), !complete_window, "{disk}");
+        assert!(disk["read_bytes_per_second"].is_null());
+        assert!(disk["written_bytes_per_second"].is_null());
         assert_eq!(a["processes"][0]["disk"]["written_bytes"], 0);
         assert_eq!(a["processes"][0]["cpu_percent"], 0.0);
         assert!(a["volumes"].is_array());
+        let skipped = skip(&a, "host.disk");
+        assert_eq!(skipped["count"], 1);
+        assert!(!skipped["reason"].as_str().unwrap().is_empty());
         assert!(
-            a["skipped"]
-                .as_array()
+            skipped["fix"]
+                .as_str()
                 .unwrap()
-                .iter()
-                .any(|s| s["measurement"] == "host.disk"
-                    && s["count"] == 1
-                    && s["fix"].as_str().unwrap().contains("hostvitals doctor"))
-        );
-    }
-    // A failed ioreg skips host.disk; an oversized one fails in the same capture,
-    // whose limit is tested once for every tool.
-    {
-        let rows = row(1, 501, "0:00.00", 1, "/one");
-        let lab = Lab::new(rows.clone(), rows);
-        lab.process(1, 1);
-        lab.write("ioreg", json!({"exit_code":77,"stderr":"denied"}));
-        let a = lab.answer();
-        assert!(a["host"]["disk"]["window_seconds"].is_null());
-        assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());
-        assert!(
-            a["skipped"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|s| s["measurement"] == "host.disk"
-                    && !s["reason"].as_str().unwrap().is_empty())
+                .contains("hostvitals doctor")
         );
     }
 }

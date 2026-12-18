@@ -218,6 +218,12 @@
       "test": "hostvitals-policy::disk::low_free_space_uses_exact_bytes_with_no_zero_or_unknown_ratio",
       "hash": "331a268ca694426f",
       "reason": "The df fixture uses whole KiB. It cannot express adjacent free byte counts at a tenth of u64::MAX or independently missing size and free bytes. These inputs check the exact low-free decision."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::memory::apple_reports_describe_footprint_region_kinds_zones_and_largest_regions",
+      "hash": "f43a0b7d73ee5ac8",
+      "reason": "The parser test checks Stack, __DATA and zone accounting on vmmap-summary.txt and the ordering and addresses of exactly three regions. The CLI uses vmmap-regions.txt and requests two or the default fifteen. Replacing either input or limit loses a case even though the footprint agrees."
     }
   ],
   "kept_files": [

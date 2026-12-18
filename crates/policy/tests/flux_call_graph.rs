@@ -11,48 +11,50 @@ const GRAPH: &str = "Call graph:
 #[test]
 fn loop_exit_and_stack_drain_preserve_counts_and_footer_detection() {
     for footer in [
-        "Total number in stack",
-        "Sort by top of stack",
-        "Binary Images:",
+        "",
+        "Total number in stack\n",
+        "Sort by top of stack\n",
+        "Binary Images:\n",
     ] {
+        let invalid = format!("Call graph:\n    2 root\n      3 child\n{footer}");
+        assert_eq!(
+            summarize(&invalid, 10).unwrap_err(),
+            "child sample counts exceed parent",
+            "inconsistent counts with footer {footer:?}"
+        );
+        if footer.is_empty() {
+            let partial = summarize(GRAPH, 1).expect("graph ending at EOF");
+            assert!(partial.partial);
+            assert_eq!(partial.total_samples, 10);
+            assert_eq!(partial.hot_paths[0].sample_count, 6);
+            assert_eq!(partial.top_frames.len(), 1);
+            continue;
+        }
         // A footer must stop parsing: this row would otherwise be rejected.
-        let report = format!("{GRAPH}\n{footer}\nnot a graph row\n");
-        let summary = summarize(&report, 10).unwrap();
-        assert!(!summary.partial);
-        assert_eq!(summary.total_samples, 10);
-        assert_eq!(summary.waiting_samples, 4);
-        assert!(!summary.mostly_waiting);
-        assert_eq!(summary.hot_paths.len(), 1);
+        let report = format!("{GRAPH}\n{footer}not a graph row\n");
+        let summary = summarize(&report, 10).unwrap_or_else(|e| panic!("{footer}: {e}"));
+        assert!(!summary.partial, "{footer}");
+        assert_eq!(summary.total_samples, 10, "{footer:?}");
+        assert_eq!(summary.waiting_samples, 4, "{footer:?}");
+        assert!(!summary.mostly_waiting, "{footer:?}");
+        assert_eq!(summary.hot_paths.len(), 1, "{footer:?}");
         assert_eq!(
             summary.hot_paths[0].frames,
-            ["root (in worker)", "work (in worker)"]
+            ["root (in worker)", "work (in worker)"],
+            "{footer:?}"
         );
-        assert_eq!(summary.hot_paths[0].sample_count, 6);
-        assert_eq!(summary.hot_paths[0].share, 0.6);
-        assert_eq!(summary.top_frames.len(), 2);
-        assert_eq!(summary.top_frames[0].frame, "work (in worker)");
-        assert_eq!(summary.top_frames[0].sample_count, 6);
+        assert_eq!(summary.hot_paths[0].sample_count, 6, "{footer:?}");
+        assert_eq!(summary.hot_paths[0].share, 0.6, "{footer:?}");
+        assert_eq!(summary.top_frames.len(), 2, "{footer:?}");
         assert_eq!(
-            summary.top_frames[1].frame,
-            "mach_msg2_trap (in libsystem_kernel.dylib)"
+            summary.top_frames[0].frame, "work (in worker)",
+            "{footer:?}"
         );
-        assert_eq!(summary.top_frames[1].sample_count, 4);
-    }
-
-    let partial = summarize(GRAPH, 1).unwrap();
-    assert!(partial.partial);
-    assert_eq!(partial.total_samples, 10);
-    assert_eq!(partial.hot_paths[0].sample_count, 6);
-    assert_eq!(partial.top_frames.len(), 1);
-}
-
-#[test]
-fn stack_drain_still_propagates_inconsistent_counts() {
-    for footer in ["", "Binary Images:\n"] {
-        let report = format!("Call graph:\n    2 root\n      3 child\n{footer}");
+        assert_eq!(summary.top_frames[0].sample_count, 6, "{footer:?}");
         assert_eq!(
-            summarize(&report, 10).unwrap_err(),
-            "child sample counts exceed parent"
+            summary.top_frames[1].frame, "mach_msg2_trap (in libsystem_kernel.dylib)",
+            "{footer:?}"
         );
+        assert_eq!(summary.top_frames[1].sample_count, 4, "{footer:?}");
     }
 }

@@ -1,4 +1,4 @@
-use hostvitals_policy::disk::{Counters, host_change, process_change};
+use hostvitals_policy::disk::{Counters, host_change};
 use std::collections::BTreeMap;
 
 fn counters(read: Option<u64>, written: Option<u64>) -> Counters {
@@ -6,21 +6,6 @@ fn counters(read: Option<u64>, written: Option<u64>) -> Counters {
         read_bytes: read,
         written_bytes: written,
     }
-}
-
-#[test]
-fn host_subtracts_exact_counters_by_identity_before_summing() {
-    let before = BTreeMap::from([
-        (2, counters(Some(u64::MAX - 5), Some(100))),
-        (1, counters(Some(100), Some(200))),
-    ]);
-    let after = BTreeMap::from([
-        (1, counters(Some(400), Some(600))),
-        (2, counters(Some(u64::MAX), Some(100))),
-    ]);
-    let change = host_change(&before, &after).unwrap();
-    assert_eq!(change.read_bytes, Some(305));
-    assert_eq!(change.written_bytes, Some(400));
 }
 
 #[test]
@@ -71,24 +56,6 @@ fn inventories_must_match_and_each_direction_keeps_its_own_completeness() {
     let change = host_change(&old, &new).unwrap();
     assert_eq!(change.read_bytes, None);
     assert_eq!(change.written_bytes, Some(0));
-}
-
-#[test]
-fn process_requires_two_matching_readings_and_monotonic_directions() {
-    let old = counters(Some(100), Some(200));
-    let new = counters(Some(99), Some(220));
-    for (before, after, same) in [
-        (None, Some(&new), true),
-        (Some(&old), None, true),
-        (Some(&old), Some(&new), false),
-    ] {
-        let change = process_change(before, after, same);
-        assert_eq!(change.read_bytes, None);
-        assert_eq!(change.written_bytes, None);
-    }
-    let change = process_change(Some(&old), Some(&new), true);
-    assert_eq!(change.read_bytes, None);
-    assert_eq!(change.written_bytes, Some(20));
 }
 
 #[test]

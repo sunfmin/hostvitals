@@ -166,7 +166,7 @@ check = ["test inventory_requests_kernel_process_names_instead_of_mutable_titles
 name = "unknown-pressure-never-normal"
 says = "An unreadable or unknown level is Skipped alone, never assumed normal"
 source = "docs/adr/0002-system-observation-sources.md:14"
-check = ["test unreadable_or_unknown_memory_pressure_is_missing_with_its_reason_and_judges_nothing, unknown_pressure_is_never_judged_as_a_finding"]
+check = ["test unreadable_or_unknown_memory_pressure_is_missing_with_its_reason_and_judges_nothing, host_findings_require_warn_or_higher_pressure_or_swap_above_eighty_percent"]
 
 [[promise]]
 name = "procargs-parsed-through-argc-redacted"
@@ -253,7 +253,7 @@ check = ["test malformed_arguments_never_disclose_environment_in_output_diagnost
 name = "cpu-windowed-one-core-100"
 says = "`now` divides the change in `ps` cumulative CPU time by actual monotonic time between its two process readings, with one logical core equal to 100%"
 source = "docs/adr/0005-windowed-cpu-and-complete-app-totals.md:3"
-check = ["test cpu_requires_at_least_one_core_across_the_actual_window, host_fixture_failure_never_falls_back_and_tick_wrap_includes_nice_time"]
+check = ["test process_findings_require_resident_above_ten_percent_or_at_least_one_core, host_fixture_failure_never_falls_back_and_tick_wrap_includes_nice_time"]
 
 [[promise]]
 name = "memory-ranked-by-resident"

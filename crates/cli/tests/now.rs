@@ -216,63 +216,41 @@ fn disk_reports_directional_host_rates_using_its_actual_interval() {
 #[test]
 fn disk_invalid_inventories_and_source_failures_skip_host_without_losing_other_measurements() {
     let good = registry(&[(1, Some(100), Some(200))]);
-    let bad = [
-        String::new(),
-        "permission denied".into(),
-        registry(&[]),
-        good.trim_end_matches("</plist>").into(),
-        registry(&[(1, Some(110), Some(220)), (1, Some(110), Some(220))]),
-        registry(&[(2, Some(110), Some(220))]),
-        registry(&[(1, Some(110), Some(220)), (2, Some(0), Some(0))]),
-        good.replace("IORegistryEntryID", "MissingIdentity"),
-        good.replace("IOBlockStorageDriver", "OtherClass"),
-        good.replace(
-            "<integer>1</integer>",
-            "<integer>1</integer><key>IORegistryEntryID</key><integer>2</integer>",
+    // The parser tests cover malformed plists. Run the full Window for a
+    // failed parse, replaced or added drivers, and a failed command.
+    let readings = |after: String| json!({"stdout_readings":[good,after]});
+    for (state, complete_window) in [
+        (readings(good.trim_end_matches("</plist>").into()), false),
+        (readings(registry(&[(2, Some(110), Some(220))])), true),
+        (
+            readings(registry(&[
+                (1, Some(110), Some(220)),
+                (2, Some(0), Some(0)),
+            ])),
+            true,
         ),
-        good.replace(
-            "</plist>",
-            "</plist><plist version=\"1.0\"><array/></plist>",
-        ),
-    ];
-    for text in bad {
+        (json!({"exit_code":77,"stderr":"denied"}), false),
+    ] {
         let rows = row(1, 501, "0:00.00", 1, "/one");
         let lab = Lab::new(rows.clone(), rows);
         lab.process(1, 1);
-        lab.write("ioreg", json!({"stdout_readings":[good,text]}));
+        lab.write("ioreg", state);
         let a = lab.answer();
-        assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());
-        assert!(a["host"]["disk"]["written_bytes_per_second"].is_null());
+        let disk = &a["host"]["disk"];
+        assert_eq!(disk["window_seconds"].is_null(), !complete_window, "{disk}");
+        assert!(disk["read_bytes_per_second"].is_null());
+        assert!(disk["written_bytes_per_second"].is_null());
         assert_eq!(a["processes"][0]["disk"]["written_bytes"], 0);
         assert_eq!(a["processes"][0]["cpu_percent"], 0.0);
         assert!(a["volumes"].is_array());
+        let skipped = skip(&a, "host.disk");
+        assert_eq!(skipped["count"], 1);
+        assert!(!skipped["reason"].as_str().unwrap().is_empty());
         assert!(
-            a["skipped"]
-                .as_array()
+            skipped["fix"]
+                .as_str()
                 .unwrap()
-                .iter()
-                .any(|s| s["measurement"] == "host.disk"
-                    && s["count"] == 1
-                    && s["fix"].as_str().unwrap().contains("hostvitals doctor"))
-        );
-    }
-    // A failed ioreg skips host.disk; an oversized one fails in the same capture,
-    // whose limit is tested once for every tool.
-    {
-        let rows = row(1, 501, "0:00.00", 1, "/one");
-        let lab = Lab::new(rows.clone(), rows);
-        lab.process(1, 1);
-        lab.write("ioreg", json!({"exit_code":77,"stderr":"denied"}));
-        let a = lab.answer();
-        assert!(a["host"]["disk"]["window_seconds"].is_null());
-        assert!(a["host"]["disk"]["read_bytes_per_second"].is_null());
-        assert!(
-            a["skipped"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|s| s["measurement"] == "host.disk"
-                    && !s["reason"].as_str().unwrap().is_empty())
+                .contains("hostvitals doctor")
         );
     }
 }
@@ -413,8 +391,8 @@ fn process_disk_identity_failed_baselines_and_regressions_never_invent_activity(
     let lab = Lab::new(before, after);
     for pid in 1..=5 {
         lab.process(pid, 1);
-        lab.write(&format!("now-rusage-before-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":1,"peak_footprint_bytes":1,"read_bytes":100,"written_bytes":100,"energy_nj":0}}));
-        lab.write(&format!("now-rusage-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":200,"peak_footprint_bytes":300,"read_bytes":99,"written_bytes":120,"energy_nj":0}}));
+        lab.write(&format!("now-rusage-before-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":1,"peak_footprint_bytes":1,"read_bytes":100,"written_bytes":200,"energy_nj":0}}));
+        lab.write(&format!("now-rusage-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":200,"peak_footprint_bytes":300,"read_bytes":99,"written_bytes":220,"energy_nj":0}}));
     }
     lab.write(
         "now-rusage-before-3",
@@ -426,12 +404,24 @@ fn process_disk_identity_failed_baselines_and_regressions_never_invent_activity(
     );
     let a = lab.answer();
     for index in [0, 2, 3, 4] {
-        assert!(a["processes"][index]["disk"]["read_bytes"].is_null());
-        assert!(a["processes"][index]["disk"]["written_bytes"].is_null());
+        assert!(
+            a["processes"][index]["disk"]["read_bytes"].is_null(),
+            "read at index {index}"
+        );
+        assert!(
+            a["processes"][index]["disk"]["written_bytes"].is_null(),
+            "write at index {index}"
+        );
         assert!(a["processes"][index]["disk"]["window_seconds"].is_null());
     }
-    assert!(a["processes"][1]["disk"]["read_bytes"].is_null());
-    assert_eq!(a["processes"][1]["disk"]["written_bytes"], 20);
+    assert!(
+        a["processes"][1]["disk"]["read_bytes"].is_null(),
+        "regressed read"
+    );
+    assert_eq!(
+        a["processes"][1]["disk"]["written_bytes"], 20,
+        "independent write"
+    );
     assert_eq!(a["processes"][2]["footprint_bytes"], 200);
     assert_eq!(
         a["rankings"]["processes_by_disk_written"]
@@ -1725,11 +1715,18 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
         + &row(11, 501, "0:00.00", 200, "/replacement").replace("Oct 12", "Oct 25")
         + &row(12, 501, "0:00.00", 300, "/regressed")
         + &row(14, 501, "0:00.00", 500, "/new")
-        + &row(15, 501, "0:00.00", 100, "/no app");
+        + &row(15, 501, "0:00.00", 100, "/no app")
+        + &row(16, 501, "0:00.00", 100, "/zero app")
+        + &row(17, 501, "0:00.00", 100, "/wrong pid");
     let lab = Lab::new(before, after);
-    for pid in [10, 11, 12, 14, 15] {
+    for pid in [10, 11, 12, 14, 15, 17] {
         lab.process(pid, 10);
     }
+    lab.process(16, 0);
+    lab.write(
+        "now-responsibility-17",
+        json!({"status":"available","data":{"pid":16,"app_pid":10}}),
+    );
     fs::remove_file(lab.0.join("now-rusage-12.json")).unwrap();
     lab.write(
         "now-responsibility-15",
@@ -1737,14 +1734,18 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
     );
     let a = lab.answer();
     let processes = a["processes"].as_array().unwrap();
-    assert_eq!(processes.len(), 5);
+    assert_eq!(processes.len(), 7);
     assert!(processes.iter().all(|p| p["pid"] != 13));
-    for pid in [11, 12, 14, 15] {
+    for pid in [11, 12, 14, 15, 16, 17] {
         let p = processes.iter().find(|p| p["pid"] == pid).unwrap();
         assert!(p["cpu_percent"].is_null(), "{p}");
     }
     assert!(processes.iter().find(|p| p["pid"] == 12).unwrap()["footprint_bytes"].is_null());
-    assert!(processes.iter().find(|p| p["pid"] == 15).unwrap()["app_pid"].is_null());
+    for pid in [15, 16, 17] {
+        let p = processes.iter().find(|p| p["pid"] == pid).unwrap();
+        assert!(p["app_pid"].is_null(), "{p}");
+    }
+    assert_eq!(a["apps"].as_array().unwrap().len(), 1);
     assert_eq!(
         a["rankings"]["processes_by_cpu"].as_array().unwrap().len(),
         1
@@ -1763,9 +1764,15 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
     assert_eq!(a["rankings"]["apps_by_cpu"], json!([]));
     let skipped = a["skipped"].as_array().unwrap();
     assert!(
+        skipped.iter().any(|s| s["measurement"] == "app_pid"
+            && s["reason"] == "responsibility returned an invalid identity"
+            && s["count"] == 2),
+        "{skipped:?}"
+    );
+    assert!(
         skipped
             .iter()
-            .any(|s| s["measurement"] == "cpu_percent" && s["count"] == 4)
+            .any(|s| s["measurement"] == "cpu_percent" && s["count"] == 6)
     );
     assert!(
         skipped

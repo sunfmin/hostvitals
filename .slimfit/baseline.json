@@ -284,6 +284,15 @@
       "function": "own_age",
       "hash": "c15f6f6327b1a676",
       "reason": "The deadline uses own_age on the running observer. Only Darwin can return a short PROC_PIDTBSDINFO record or a mismatched PID for this process. A fast caller cannot force either error or check the reported byte count."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/mod.rs",
+      "start": 260,
+      "end": 263,
+      "function": "execute (closure)",
+      "hash": "621353df59ee65ec",
+      "reason": "Every CLI read must clean up its child and return the OS error if try_wait itself fails. A failing probe still yields an exit status. No input at the tools interface can force a wait error or verify reaping without a real child."
     }
   ],
   "measured": {

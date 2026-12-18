@@ -275,6 +275,15 @@
       "function": "report_path",
       "hash": "51921bca56c4ceac",
       "reason": "These lines retry a name collision and give up after 100: the directory name holds the pid and a nanosecond timestamp read inside report_path, so no fast test can make a collision or exhaust the attempts deterministically; only the real filesystem reaches them"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/direct/libproc.rs",
+      "start": 103,
+      "end": 106,
+      "function": "own_age",
+      "hash": "c15f6f6327b1a676",
+      "reason": "The deadline uses own_age on the running observer. Only Darwin can return a short PROC_PIDTBSDINFO record or a mismatched PID for this process. A fast caller cannot force either error or check the reported byte count."
     }
   ],
   "measured": {

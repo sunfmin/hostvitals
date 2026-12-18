@@ -2,12 +2,12 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10257,
-      "tests": 138,
+      "test_lines": 10269,
+      "tests": 137,
       "failures": 0,
-      "test_seconds": 16.501,
-      "covered_lines": 3598,
-      "uncovered_lines": 136
+      "test_seconds": 14.15,
+      "covered_lines": 3606,
+      "uncovered_lines": 128
     }
   },
   "loosened": [],
@@ -71,12 +71,6 @@
       "test": "hostvitals::now::root_reads_other_users_footprints_and_ties_are_ordered_by_pid",
       "hash": "9776f0d1d710ae66",
       "reason": "Its rows, app 88 with no row and skipped asserted empty at euid 0, conflict with the GPU test's rows and its powermetrics reading"
-    },
-    {
-      "suite": "rust",
-      "test": "hostvitals::now::process_disk_identity_failed_baselines_and_regressions_never_invent_activity",
-      "hash": "b8888946f121dbba",
-      "reason": "Its five processes, a reused pid and failed baselines, conflict with the churn test's rows; folding either changes the other's counts"
     },
     {
       "suite": "rust",
@@ -212,6 +206,18 @@
       "seconds": 1.039,
       "suite_seconds": 16.954,
       "reason": "Its time is a real one-second now window over the real host, every user's processes and the real ps, nettop, top and df, read without root; that live read is what it checks"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::disk::app_disk_totals_propagate_unknown_and_checked_overflow_by_direction",
+      "hash": "9ed54b361b90730b",
+      "reason": "The App inputs distinguish MAX + 1 from a missing read, preserve writes of 30 and 70, and omit an unattributed process. Host registry rates have no App identity and the CLI overflow case has one App with two MAX reads."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::disk::low_free_space_uses_exact_bytes_with_no_zero_or_unknown_ratio",
+      "hash": "331a268ca694426f",
+      "reason": "The df fixture uses whole KiB. It cannot express adjacent free byte counts at a tenth of u64::MAX or independently missing size and free bytes. These inputs check the exact low-free decision."
     }
   ],
   "kept_files": [
@@ -306,8 +312,8 @@
   ],
   "measured": {
     "rust": {
-      "uncovered_lines": 136,
-      "test_seconds": 16.501
+      "uncovered_lines": 128,
+      "test_seconds": 14.15
     }
   }
 }

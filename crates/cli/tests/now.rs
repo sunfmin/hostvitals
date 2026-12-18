@@ -413,8 +413,8 @@ fn process_disk_identity_failed_baselines_and_regressions_never_invent_activity(
     let lab = Lab::new(before, after);
     for pid in 1..=5 {
         lab.process(pid, 1);
-        lab.write(&format!("now-rusage-before-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":1,"peak_footprint_bytes":1,"read_bytes":100,"written_bytes":100,"energy_nj":0}}));
-        lab.write(&format!("now-rusage-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":200,"peak_footprint_bytes":300,"read_bytes":99,"written_bytes":120,"energy_nj":0}}));
+        lab.write(&format!("now-rusage-before-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":1,"peak_footprint_bytes":1,"read_bytes":100,"written_bytes":200,"energy_nj":0}}));
+        lab.write(&format!("now-rusage-{pid}"),json!({"status":"available","data":{"resident_bytes":1,"footprint_bytes":200,"peak_footprint_bytes":300,"read_bytes":99,"written_bytes":220,"energy_nj":0}}));
     }
     lab.write(
         "now-rusage-before-3",
@@ -426,12 +426,24 @@ fn process_disk_identity_failed_baselines_and_regressions_never_invent_activity(
     );
     let a = lab.answer();
     for index in [0, 2, 3, 4] {
-        assert!(a["processes"][index]["disk"]["read_bytes"].is_null());
-        assert!(a["processes"][index]["disk"]["written_bytes"].is_null());
+        assert!(
+            a["processes"][index]["disk"]["read_bytes"].is_null(),
+            "read at index {index}"
+        );
+        assert!(
+            a["processes"][index]["disk"]["written_bytes"].is_null(),
+            "write at index {index}"
+        );
         assert!(a["processes"][index]["disk"]["window_seconds"].is_null());
     }
-    assert!(a["processes"][1]["disk"]["read_bytes"].is_null());
-    assert_eq!(a["processes"][1]["disk"]["written_bytes"], 20);
+    assert!(
+        a["processes"][1]["disk"]["read_bytes"].is_null(),
+        "regressed read"
+    );
+    assert_eq!(
+        a["processes"][1]["disk"]["written_bytes"], 20,
+        "independent write"
+    );
     assert_eq!(a["processes"][2]["footprint_bytes"], 200);
     assert_eq!(
         a["rankings"]["processes_by_disk_written"]

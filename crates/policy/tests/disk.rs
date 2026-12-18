@@ -36,8 +36,13 @@ fn inventories_must_match_and_each_direction_keeps_its_own_completeness() {
             (2, counters(Some(0), Some(0))),
         ]),
     ] {
-        assert!(host_change(&old, &new).is_err());
-        assert!(host_change(&new, &old).is_err());
+        let refusal = if new.is_empty() {
+            "empty block-storage inventory"
+        } else {
+            "block-storage identities changed during the Window"
+        };
+        assert_eq!(host_change(&old, &new).err(), Some(refusal));
+        assert_eq!(host_change(&new, &old).err(), Some(refusal));
     }
     for read in [None, Some(99)] {
         let new = BTreeMap::from([(1, counters(read, Some(220)))]);

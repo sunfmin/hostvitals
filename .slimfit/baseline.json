@@ -293,6 +293,15 @@
       "function": "execute (closure)",
       "hash": "621353df59ee65ec",
       "reason": "Every CLI read must clean up its child and return the OS error if try_wait itself fails. A failing probe still yields an exit status. No input at the tools interface can force a wait error or verify reaping without a real child."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/direct/libproc.rs",
+      "start": 34,
+      "end": 36,
+      "function": "process_count",
+      "hash": "d7ffe01d7150ca4b",
+      "reason": "Doctor needs an unavailable count when the initial proc_listallpids size query fails. Its arguments are fixed and only the live kernel supplies the estimate and errno. A process-count fixture replaces the entire read and cannot check this branch."
     }
   ],
   "measured": {

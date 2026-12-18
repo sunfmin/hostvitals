@@ -1725,11 +1725,18 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
         + &row(11, 501, "0:00.00", 200, "/replacement").replace("Oct 12", "Oct 25")
         + &row(12, 501, "0:00.00", 300, "/regressed")
         + &row(14, 501, "0:00.00", 500, "/new")
-        + &row(15, 501, "0:00.00", 100, "/no app");
+        + &row(15, 501, "0:00.00", 100, "/no app")
+        + &row(16, 501, "0:00.00", 100, "/zero app")
+        + &row(17, 501, "0:00.00", 100, "/wrong pid");
     let lab = Lab::new(before, after);
-    for pid in [10, 11, 12, 14, 15] {
+    for pid in [10, 11, 12, 14, 15, 17] {
         lab.process(pid, 10);
     }
+    lab.process(16, 0);
+    lab.write(
+        "now-responsibility-17",
+        json!({"status":"available","data":{"pid":16,"app_pid":10}}),
+    );
     fs::remove_file(lab.0.join("now-rusage-12.json")).unwrap();
     lab.write(
         "now-responsibility-15",
@@ -1737,14 +1744,18 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
     );
     let a = lab.answer();
     let processes = a["processes"].as_array().unwrap();
-    assert_eq!(processes.len(), 5);
+    assert_eq!(processes.len(), 7);
     assert!(processes.iter().all(|p| p["pid"] != 13));
-    for pid in [11, 12, 14, 15] {
+    for pid in [11, 12, 14, 15, 16, 17] {
         let p = processes.iter().find(|p| p["pid"] == pid).unwrap();
         assert!(p["cpu_percent"].is_null(), "{p}");
     }
     assert!(processes.iter().find(|p| p["pid"] == 12).unwrap()["footprint_bytes"].is_null());
-    assert!(processes.iter().find(|p| p["pid"] == 15).unwrap()["app_pid"].is_null());
+    for pid in [15, 16, 17] {
+        let p = processes.iter().find(|p| p["pid"] == pid).unwrap();
+        assert!(p["app_pid"].is_null(), "{p}");
+    }
+    assert_eq!(a["apps"].as_array().unwrap().len(), 1);
     assert_eq!(
         a["rankings"]["processes_by_cpu"].as_array().unwrap().len(),
         1
@@ -1763,9 +1774,15 @@ fn churn_and_missing_native_reads_remain_explicit_and_never_become_zeroes() {
     assert_eq!(a["rankings"]["apps_by_cpu"], json!([]));
     let skipped = a["skipped"].as_array().unwrap();
     assert!(
+        skipped.iter().any(|s| s["measurement"] == "app_pid"
+            && s["reason"] == "responsibility returned an invalid identity"
+            && s["count"] == 2),
+        "{skipped:?}"
+    );
+    assert!(
         skipped
             .iter()
-            .any(|s| s["measurement"] == "cpu_percent" && s["count"] == 4)
+            .any(|s| s["measurement"] == "cpu_percent" && s["count"] == 6)
     );
     assert!(
         skipped

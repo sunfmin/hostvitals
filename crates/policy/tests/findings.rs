@@ -1,8 +1,8 @@
-use hostvitals_policy::findings::{Finding, Host, Pressure, judge};
+use hostvitals_policy::findings::{Finding, Host, Pressure, Process, judge};
 
-fn host(pressure: Pressure) -> Host {
+fn host() -> Host {
     Host {
-        pressure: Some(pressure),
+        pressure: Some(Pressure::Normal),
         memory_bytes: 1_000,
         swap_used_bytes: 0,
         swap_total_bytes: 1_000,
@@ -10,81 +10,66 @@ fn host(pressure: Pressure) -> Host {
 }
 
 #[test]
-fn pressure_warns_at_warn_and_above_but_not_below() {
+fn host_findings_require_warn_or_higher_pressure_or_swap_above_eighty_percent() {
+    let h = host();
     for (pressure, expected) in [
-        (Pressure::Normal, false),
-        (Pressure::Warn, true),
-        (Pressure::Critical, true),
+        (None, false),
+        (Some(Pressure::Normal), false),
+        (Some(Pressure::Warn), true),
+        (Some(Pressure::Critical), true),
     ] {
-        let findings = judge(&host(pressure), &[], 1_000_000_000);
+        let findings = judge(&Host { pressure, ..h }, &[], 1_000_000_000);
         if expected {
             assert!(
-                matches!(findings.as_slice(), [Finding::MemoryPressure { pressure: actual }] if *actual == pressure)
+                matches!(findings.as_slice(), [Finding::MemoryPressure { pressure: actual }] if Some(*actual) == pressure),
+                "pressure={pressure:?}"
             );
         } else {
-            assert!(findings.is_empty());
+            assert!(findings.is_empty(), "pressure={pressure:?}");
         }
     }
-}
-
-#[test]
-fn swap_must_be_strictly_past_eighty_percent() {
     for (used, expected) in [(799, false), (800, false), (801, true)] {
-        let mut h = host(Pressure::Normal);
-        h.swap_used_bytes = used;
-        let findings = judge(&h, &[], 1_000_000_000);
-        assert_eq!(findings.len(), usize::from(expected), "used={used}");
+        let host = Host {
+            swap_used_bytes: used,
+            ..h
+        };
+        let findings = judge(&host, &[], 1_000_000_000);
+        assert_eq!(findings.len(), usize::from(expected), "swap used={used}");
     }
 }
 
 #[test]
-fn resident_memory_must_be_strictly_past_ten_percent_of_the_host() {
-    use hostvitals_policy::findings::Process;
-    for (resident_bytes, expected) in [(99, false), (100, false), (101, true)] {
+fn process_findings_require_resident_above_ten_percent_or_at_least_one_core() {
+    let h = host();
+    for (resident_bytes, cpu_hundredths, nanoseconds, expected) in [
+        (99, None, 1_000_000_000, false),
+        (100, None, 1_000_000_000, false),
+        (101, None, 1_000_000_000, true),
+        (1, Some(99), 1_000_000_000, false),
+        (1, Some(100), 1_000_000_000, true),
+        (1, Some(101), 1_000_000_000, true),
+        (1, Some(100), 1_000_000_001, false),
+        (1, Some(300), 3_000_000_000, true),
+        (1, Some(299), 3_000_000_000, false),
+        (1, None, 1_000_000_000, false),
+        (1, Some(100), 0, false),
+    ] {
         let process = Process {
             pid: 42,
             resident_bytes,
-            cpu_hundredths: None,
+            cpu_hundredths,
         };
-        let findings = judge(&host(Pressure::Normal), &[process], 1_000_000_000);
+        let findings = judge(&h, &[process], nanoseconds);
         assert_eq!(
             findings.len(),
             usize::from(expected),
-            "resident={resident_bytes}"
-        );
-    }
-}
-
-#[test]
-fn cpu_requires_at_least_one_core_across_the_actual_window() {
-    use hostvitals_policy::findings::Process;
-    for (hundredths, nanoseconds, expected) in [
-        (Some(99), 1_000_000_000, false),
-        (Some(100), 1_000_000_000, true),
-        (Some(101), 1_000_000_000, true),
-        (Some(100), 1_000_000_001, false),
-        (Some(300), 3_000_000_000, true),
-        (Some(299), 3_000_000_000, false),
-        (None, 1_000_000_000, false),
-        (Some(100), 0, false),
-    ] {
-        let process = Process {
-            pid: 42,
-            resident_bytes: 1,
-            cpu_hundredths: hundredths,
-        };
-        let findings = judge(&host(Pressure::Normal), &[process], nanoseconds);
-        assert_eq!(
-            findings.len(),
-            usize::from(expected),
-            "cpu={hundredths:?}, window={nanoseconds}"
+            "resident={resident_bytes}, cpu={cpu_hundredths:?}, window={nanoseconds}"
         );
     }
 }
 
 #[test]
 fn zero_denominators_and_extreme_counters_never_overflow_or_invent_ratios() {
-    use hostvitals_policy::findings::Process;
     let mut h = Host {
         pressure: Some(Pressure::Normal),
         memory_bytes: 0,
@@ -136,11 +121,4 @@ fn kernel_pressure_levels_map_only_darwins_three_values() {
     for unknown in [i32::MIN, -1, 0, 3, 5, 8, i32::MAX] {
         assert_eq!(Pressure::from_kernel_level(unknown), None, "{unknown}");
     }
-}
-
-#[test]
-fn unknown_pressure_is_never_judged_as_a_finding() {
-    let mut h = host(Pressure::Critical);
-    h.pressure = None;
-    assert!(judge(&h, &[], 1_000_000_000).is_empty());
 }

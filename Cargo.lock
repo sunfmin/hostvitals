@@ -9,9 +9,9 @@ source = "git+https://github.com/sunfmin/agent-cli.git?rev=9d190c06d4b88625613fc
 dependencies = [
  "agent-help-derive",
  "clap",
- "flux-alloc",
- "flux-core",
- "flux-rs",
+ "flux-alloc 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+ "flux-core 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+ "flux-rs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
 ]
 
 [[package]]
@@ -245,10 +245,27 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 [[package]]
 name = "flux-alloc"
 version = "0.1.0"
+source = "git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6#94a22733fc198adc88b5f84855c2846dea4874d6"
+dependencies = [
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
+ "flux-core 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
+]
+
+[[package]]
+name = "flux-alloc"
+version = "0.1.0"
 source = "git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa#a7994160c2d4a5bddcce2581b642ca3b779068fa"
 dependencies = [
- "flux-attrs",
- "flux-core",
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+ "flux-core 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+]
+
+[[package]]
+name = "flux-attrs"
+version = "0.1.0"
+source = "git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6#94a22733fc198adc88b5f84855c2846dea4874d6"
+dependencies = [
+ "flux-attrs-impl 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
 ]
 
 [[package]]
@@ -256,7 +273,17 @@ name = "flux-attrs"
 version = "0.1.0"
 source = "git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa#a7994160c2d4a5bddcce2581b642ca3b779068fa"
 dependencies = [
- "flux-attrs-impl",
+ "flux-attrs-impl 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+]
+
+[[package]]
+name = "flux-attrs-impl"
+version = "0.1.0"
+source = "git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6#94a22733fc198adc88b5f84855c2846dea4874d6"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
 ]
 
 [[package]]
@@ -272,9 +299,25 @@ dependencies = [
 [[package]]
 name = "flux-core"
 version = "0.1.0"
+source = "git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6#94a22733fc198adc88b5f84855c2846dea4874d6"
+dependencies = [
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
+]
+
+[[package]]
+name = "flux-core"
+version = "0.1.0"
 source = "git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa#a7994160c2d4a5bddcce2581b642ca3b779068fa"
 dependencies = [
- "flux-attrs",
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
+]
+
+[[package]]
+name = "flux-rs"
+version = "0.1.0"
+source = "git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6#94a22733fc198adc88b5f84855c2846dea4874d6"
+dependencies = [
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
 ]
 
 [[package]]
@@ -282,7 +325,7 @@ name = "flux-rs"
 version = "0.1.0"
 source = "git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa#a7994160c2d4a5bddcce2581b642ca3b779068fa"
 dependencies = [
- "flux-attrs",
+ "flux-attrs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=a7994160c2d4a5bddcce2581b642ca3b779068fa)",
 ]
 
 [[package]]
@@ -331,9 +374,9 @@ dependencies = [
 name = "hostvitals-policy"
 version = "0.1.5"
 dependencies = [
- "flux-alloc",
- "flux-core",
- "flux-rs",
+ "flux-alloc 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
+ "flux-core 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
+ "flux-rs 0.1.0 (git+https://github.com/flux-rs/flux.git?rev=94a22733fc198adc88b5f84855c2846dea4874d6)",
  "proptest",
 ]
 

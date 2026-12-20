@@ -272,6 +272,21 @@ fn missing_exited_and_reused_pids_refuse_with_the_pid() {
 }
 
 #[test]
+fn an_unreadable_observer_identity_refuses_and_names_doctor() {
+    let lab = Lab::new();
+    lab.write(
+        "process-owner",
+        json!({"status":"unavailable","reason":"geteuid denied"}),
+    );
+    let (out, a) = lab.run();
+    assert!(!out.status.success(), "{a}");
+    assert_eq!(
+        a,
+        json!({"error":"observer identity unavailable for process 123; run hostvitals doctor"})
+    );
+}
+
+#[test]
 fn missing_denied_and_regressed_reads_are_explicit_skips() {
     let lab = Lab::new();
     lab.write("process-rusage-0",json!({"status":"available","data":{"resident_bytes":4096,"footprint_bytes":8192,"peak_footprint_bytes":16384,"read_bytes":1000,"written_bytes":2000,"energy_nj":1234}}));

@@ -88,6 +88,22 @@ fn stalled_and_verbose_cli_failures_are_bounded_and_do_not_hide_other_checks() {
 }
 
 #[test]
+fn a_fixture_directory_without_host_json_refuses_naming_the_variable() {
+    let lab = Lab::new();
+    fs::remove_file(lab.0.join("host.json")).unwrap();
+    let out = lab.run(&["doctor"]);
+    assert!(!out.status.success());
+    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(answer.as_object().unwrap().len(), 1, "{answer}");
+    let error = answer["error"].as_str().unwrap();
+    assert!(error.starts_with("host fixture: "), "{error}");
+    assert!(
+        error.ends_with("; set HOSTVITALS_PROBE_FIXTURES to a complete fixture directory"),
+        "{error}"
+    );
+}
+
+#[test]
 fn doctor_reports_every_missing_cli() {
     let lab = Lab::new();
     let out = lab.run(&["doctor"]);

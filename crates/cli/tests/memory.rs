@@ -201,3 +201,28 @@ fn footprint_failure_preserves_vmmap() {
     assert_eq!(answer["largest_regions"]["status"], "available");
     assert!(answer["footprint"].get("bytes").is_none());
 }
+
+#[test]
+fn malformed_summary_skips_kinds_and_zones_with_the_upgrade_fix_and_keeps_the_regions() {
+    let lab = Lab::new();
+    lab.write("vmmap--summary", json!({"stdout":"unsupported format"}));
+    let (out, answer) = lab.run(&["memory", "123", "--top", "2"]);
+    assert!(out.status.success(), "{answer}");
+    for section in ["region_kinds", "malloc_zones"] {
+        assert_eq!(answer[section]["status"], "skipped", "{section}");
+        assert!(
+            answer[section]["reason"]
+                .as_str()
+                .unwrap()
+                .starts_with("unrecognized Apple report: "),
+            "{section}: {answer}"
+        );
+        assert_eq!(
+            answer[section]["fix"],
+            "brew upgrade sunfmin/tap/hostvitals && hostvitals memory 123 --top 2"
+        );
+        assert!(answer[section].get("items").is_none(), "{section}");
+    }
+    assert_eq!(answer["largest_regions"]["status"], "available");
+    assert_eq!(answer["footprint"]["bytes"], 1966488);
+}

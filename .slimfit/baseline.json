@@ -224,6 +224,12 @@
       "test": "hostvitals-policy::memory::apple_reports_describe_footprint_region_kinds_zones_and_largest_regions",
       "hash": "f43a0b7d73ee5ac8",
       "reason": "The parser test checks Stack, __DATA and zone accounting on vmmap-summary.txt and the ordering and addresses of exactly three regions. The CLI uses vmmap-regions.txt and requests two or the default fifteen. Replacing either input or limit loses a case even though the footprint agrees."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::process_disk_identity_failed_baselines_and_regressions_never_invent_activity",
+      "hash": "41aa06ff1764aa02",
+      "reason": "Setups conflict: this test builds its own process table (reused, regressed, failed-baseline and failed-final PIDs) with disk counters and asserts per-process disk nulls, the disk_written rankings and the disk.written_bytes skip, none of which the churn test asserts; folding its PIDs and rusage into the churn test's lab would change that test's apps, rankings and skip counts."
     }
   ],
   "kept_files": [

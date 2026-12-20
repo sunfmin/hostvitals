@@ -323,6 +323,15 @@
       "function": "process_count",
       "hash": "d7ffe01d7150ca4b",
       "reason": "Doctor needs an unavailable count when the second proc_listallpids call, the one that fills the buffer, fails after the size query succeeded. Only the live kernel can refuse between the two calls and set errno; a process-count fixture replaces the whole read and cannot reach or check this branch."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/now.rs",
+      "start": 167,
+      "end": 169,
+      "function": "failed_window",
+      "hash": "f78b0dfa36285118",
+      "reason": "failed_window stands in for a network or disk reader thread that panicked, so the answer still names the window as skipped instead of crashing. The readers return errors, not panics, for every input a fixture can give; only a bug reaches it, so a fast test could not make it run, let alone assert what it decides."
     }
   ],
   "measured": {

@@ -230,6 +230,18 @@
       "test": "hostvitals::now::process_disk_identity_failed_baselines_and_regressions_never_invent_activity",
       "hash": "41aa06ff1764aa02",
       "reason": "Setups conflict: this test builds its own process table (reused, regressed, failed-baseline and failed-final PIDs) with disk counters and asserts per-process disk nulls, the disk_written rankings and the disk.written_bytes skip, none of which the churn test asserts; folding its PIDs and rusage into the churn test's lab would change that test's apps, rankings and skip counts."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::findings::host_findings_require_warn_or_higher_pressure_or_swap_above_eighty_percent",
+      "hash": "98b041bb69982250",
+      "reason": "Its assertions are the Warn/Critical pressure boundaries and the swap 799/800/801 boundary on a normal host; the CLI pressure-naming test asserts only the names of the kernel levels in the answer, through a fixture, and checks neither boundary. Folding a pure judge test into a spawning CLI test would hide which rule failed."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals-policy::findings::process_findings_require_resident_above_ten_percent_or_at_least_one_core",
+      "hash": "62ea8eb6d051d09e",
+      "reason": "Its rows are the resident 99/100/101 and CPU 99/100/101-per-window boundaries on a normal host; the extreme-counter test runs judge on zero and u64::MAX denominators and asserts no overflow, a setup that conflicts with exact boundaries. A merged table would hide which boundary failed."
     }
   ],
   "kept_files": [

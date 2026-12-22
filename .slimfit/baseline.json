@@ -2,12 +2,12 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10325,
+      "test_lines": 10358,
       "tests": 137,
       "failures": 0,
       "test_seconds": 13.647,
-      "covered_lines": 3615,
-      "uncovered_lines": 119
+      "covered_lines": 3621,
+      "uncovered_lines": 113
     }
   },
   "loosened": [],
@@ -242,6 +242,24 @@
       "test": "hostvitals-policy::findings::process_findings_require_resident_above_ten_percent_or_at_least_one_core",
       "hash": "62ea8eb6d051d09e",
       "reason": "Its rows are the resident 99/100/101 and CPU 99/100/101-per-window boundaries on a normal host; the extreme-counter test runs judge on zero and u64::MAX denominators and asserts no overflow, a setup that conflicts with exact boundaries. A merged table would hide which boundary failed."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::directional_disk_probe_rejects_unusable_reports_even_with_successful_exit",
+      "hash": "6eba3871c6895112",
+      "reason": "Each row is an unusable ioreg report that must make ioreg unavailable beside an available iostat; the other doctor tests assert ioreg available, and one run reads one report"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need",
+      "hash": "79ee933b57e0f91e",
+      "reason": "Its ps takes 6 s, so the process table is unavailable with its time, count and fix; the other doctor tests assert ps available or stopped at the bound, and one run reads one table"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::unprivileged_doctor_reads_every_available_cli_but_never_launches_root_tools",
+      "hash": "d2fb3c0cb076aa93",
+      "reason": "It runs the doctor binary and asserts each tool's check, the root tools' skips and the calls made; the ps unit test asserts only how one uid is parsed, so no assertion maps"
     }
   ],
   "kept_files": [
@@ -363,8 +381,8 @@
   ],
   "measured": {
     "rust": {
-      "uncovered_lines": 119,
-      "test_seconds": 13.724
+      "uncovered_lines": 113,
+      "test_seconds": 14.419
     }
   }
 }

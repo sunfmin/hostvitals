@@ -202,9 +202,11 @@ fn directional_disk_probe_rejects_unusable_reports_even_with_successful_exit() {
 }
 
 #[test]
-fn unprivileged_doctor_reads_available_clis_but_never_launches_root_tools() {
+fn unprivileged_doctor_reads_every_available_cli_but_never_launches_root_tools() {
     let lab = Lab::new();
     lab.install_clis();
+    lab.write("ps", json!({"stdout":table(3)}));
+    lab.write("process-count", json!({"status":"available","data":3}));
     let out = lab.run(&["doctor"]);
     assert!(out.status.success());
     let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
@@ -227,6 +229,16 @@ fn unprivileged_doctor_reads_available_clis_but_never_launches_root_tools() {
     }
     let sample_calls = lab.calls("sample");
     assert_eq!(&sample_calls[0][1..], ["1", "10", "-file", "/dev/null"]);
+    let ps = answer["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["name"] == "ps")
+        .unwrap();
+    assert_eq!(ps["data"]["processes"], 3, "{ps}");
+    assert!(ps["data"]["seconds"].as_f64().unwrap() < 5.0, "{ps}");
+    // The process table is the read now takes, not a one-pid probe.
+    assert_eq!(lab.calls("ps")[0][0], "-Aww");
 }
 
 #[test]
@@ -385,29 +397,6 @@ fn table(count: u32) -> String {
     (1..=count)
         .map(|pid| format!("{pid} 1 501 owner 0:00.00 1 Mon Oct 12 17:34:33 2026 /p\n"))
         .collect()
-}
-
-#[test]
-fn doctor_times_the_process_table_read_and_counts_its_processes() {
-    let lab = Lab::new();
-    lab.install_clis();
-    lab.write("ps", json!({"stdout":table(3)}));
-    lab.write("process-count", json!({"status":"available","data":3}));
-    let out = lab.run(&["doctor"]);
-    assert!(out.status.success());
-    let answer: Value = serde_json::from_slice(&out.stdout).unwrap();
-    let check = answer["checks"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|c| c["name"] == "ps")
-        .unwrap()
-        .clone();
-    assert_eq!(check["status"], "available", "{check}");
-    assert_eq!(check["data"]["processes"], 3);
-    assert!(check["data"]["seconds"].as_f64().unwrap() < 5.0);
-    // The process table is the read now takes, not a one-pid probe.
-    assert_eq!(lab.calls("ps")[0][0], "-Aww");
 }
 
 #[test]

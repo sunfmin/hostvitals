@@ -152,6 +152,14 @@ mod tests {
                 Some(2048000),
                 Some(1024000),
             ),
+            // More free than the volume holds is no reading of its free space.
+            (
+                "/dev/impossible 1000 400 1001 40% /Volumes/impossible",
+                "/dev/impossible",
+                "/Volumes/impossible",
+                Some(1024000),
+                None,
+            ),
             (
                 "/dev/unknown - - - - /Volumes/unknown",
                 "/dev/unknown",

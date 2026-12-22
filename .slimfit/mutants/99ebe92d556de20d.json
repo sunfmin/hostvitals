@@ -1,0 +1,12 @@
+{
+  "tree": "df169eb5ad2df94ddd90b0eb1959fbbb1604e043+d1fba762150c532c",
+  "picker": "codex:01a29ffc-53e7-75b1-925e-c7aefab71f3b:default",
+  "author": "claude-code:dca6a59f-4569-535d-8818-c4314ce36061:opus",
+  "none": "No production code changed, and the merged doctor test retains the process count, timing and whole-table invocation checks alongside its existing availability checks.",
+  "removed_tests": {
+    "rust": [
+      "crates/cli/tests/doctor.rs:391: doctor_times_the_process_table_read_and_counts_its_processes"
+    ]
+  },
+  "added_lines": 0
+}

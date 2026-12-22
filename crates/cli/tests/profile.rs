@@ -425,7 +425,9 @@ fn live_ended_process_retains_the_same_report_that_was_summarized() {
             "sample suspended the target {suspensions} of {SUSPENSIONS} times within {} s of announcing collection",
             STACK_WAIT.as_secs()
         );
-        thread::yield_now();
+        // A spin costs more CPU than sample itself. A suspension missed while asleep
+        // only means more stacks than counted.
+        thread::sleep(Duration::from_micros(200));
     }
     let stacks_taken = collecting.elapsed();
     assert!(child.0.try_wait().unwrap().is_none());

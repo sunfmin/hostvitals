@@ -2,12 +2,12 @@
   "suites": {
     "rust": {
       "prod_lines": 5235,
-      "test_lines": 10325,
+      "test_lines": 10358,
       "tests": 137,
       "failures": 0,
       "test_seconds": 13.647,
-      "covered_lines": 3615,
-      "uncovered_lines": 119
+      "covered_lines": 3621,
+      "uncovered_lines": 113
     }
   },
   "loosened": [],
@@ -101,12 +101,6 @@
       "test": "hostvitals::now::disk_help_describes_measurements_completeness_ranking_and_the_authoritative_threshold",
       "hash": "6cc44ebca33a0b59",
       "reason": "It checks now's help on disk and volumes; memory's help test checks memory's. No assertion maps across commands"
-    },
-    {
-      "suite": "rust",
-      "test": "hostvitals::profile::live_ended_process_retains_the_same_report_that_was_summarized",
-      "hash": "597d75f2c1a46be8",
-      "reason": "It drives the real /usr/bin/sample on a real process that ends inside the window and checks the retained report against the answer and its 0600/0700 modes; the fixture test reads stand-in reports, so none of its assertions maps"
     },
     {
       "suite": "rust",
@@ -242,6 +236,30 @@
       "test": "hostvitals-policy::findings::process_findings_require_resident_above_ten_percent_or_at_least_one_core",
       "hash": "62ea8eb6d051d09e",
       "reason": "Its rows are the resident 99/100/101 and CPU 99/100/101-per-window boundaries on a normal host; the extreme-counter test runs judge on zero and u64::MAX denominators and asserts no overflow, a setup that conflicts with exact boundaries. A merged table would hide which boundary failed."
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::directional_disk_probe_rejects_unusable_reports_even_with_successful_exit",
+      "hash": "6eba3871c6895112",
+      "reason": "Each row is an unusable ioreg report that must make ioreg unavailable beside an available iostat; the other doctor tests assert ioreg available, and one run reads one report"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need",
+      "hash": "79ee933b57e0f91e",
+      "reason": "Its ps takes 6 s, so the process table is unavailable with its time, count and fix; the other doctor tests assert ps available or stopped at the bound, and one run reads one table"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::profile::live_ended_process_retains_the_same_report_that_was_summarized",
+      "hash": "668314d3435cd28f",
+      "reason": "It drives the real /usr/bin/sample on a real process that ends inside the window and checks the retained report against the answer and its 0600/0700 modes; the fixture test reads stand-in reports, so none of its assertions maps"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::unprivileged_doctor_reads_available_clis_but_never_launches_root_tools",
+      "hash": "3bf7e6c126675af6",
+      "reason": "It runs the doctor binary and asserts each tool's check, the root tools' skips and the calls made; the ps unit test asserts only how one uid is parsed, so no assertion maps"
     }
   ],
   "kept_files": [
@@ -350,12 +368,21 @@
       "function": "failed_window",
       "hash": "f78b0dfa36285118",
       "reason": "failed_window stands in for a network or disk reader thread that panicked, so the answer still names the window as skipped instead of crashing. The readers return errors, not panics, for every input a fixture can give; only a bug reaches it, so a fast test could not make it run, let alone assert what it decides."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/now.rs",
+      "start": 213,
+      "end": 214,
+      "function": "answer (closure)",
+      "hash": "3de34bc159fafb2b",
+      "reason": "The native IOReport reader's refusal on a host whose private interface is gone, and an arm fixtures never reach: a fixture directory answers now-power itself, so only a real host without IOReport runs these lines, and no fast test can make one"
     }
   ],
   "measured": {
     "rust": {
-      "uncovered_lines": 119,
-      "test_seconds": 13.724
+      "uncovered_lines": 113,
+      "test_seconds": 15.912
     }
   }
 }

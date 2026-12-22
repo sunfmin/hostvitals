@@ -622,6 +622,11 @@ fn malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_read
         "fs_usage",
         json!({"stdout":"fs_usage: tracing is unavailable\n"}),
     );
+    // The task reading names another process than the one asked about.
+    lab.write(
+        "process-task",
+        json!({"status":"available","data":{"pid":999,"resident_bytes":4096,"threads":7}}),
+    );
     // lsof reports no working directory: the cwd is skipped, never guessed.
     lab.write(
         "lsof",
@@ -641,6 +646,17 @@ fn malformed_trace_diagnostics_and_scoped_ipv6_are_handled_without_invented_read
             .any(|s| s["measurement"] == "cwd"
                 && s["reason"] == "lsof did not report a working directory"
                 && s["fix"] == "sudo hostvitals process 123 --seconds 1"),
+        "{a}"
+    );
+    assert!(a["threads"].is_null(), "{a}");
+    assert!(
+        a["skipped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["measurement"] == "threads"
+                && s["reason"] == "invalid task identity"
+                && s["fix"] == "hostvitals process 123 --seconds 1"),
         "{a}"
     );
 }

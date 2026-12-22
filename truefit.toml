@@ -323,4 +323,4 @@ check = ["test malformed_or_failed_process_tables_skip_processes_instead_of_retu
 name = "doctor-times-ps-table"
 says = "`hostvitals doctor`'s `ps` check reads the whole table, times it, and when it takes `NOW_COLLECTION_SECONDS` or more names the time and that count"
 source = "docs/adr/0009-now-answers-within-its-bound.md:11"
-check = ["test doctor_times_the_process_table_read_and_counts_its_processes, doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need"]
+check = ["test unprivileged_doctor_reads_available_clis_but_never_launches_root_tools, doctor_names_a_slow_process_table_read_with_its_time_and_count_and_a_fix_root_does_not_need"]

@@ -202,7 +202,7 @@ fn directional_disk_probe_rejects_unusable_reports_even_with_successful_exit() {
 }
 
 #[test]
-fn unprivileged_doctor_reads_every_available_cli_but_never_launches_root_tools() {
+fn unprivileged_doctor_reads_available_clis_but_never_launches_root_tools() {
     let lab = Lab::new();
     lab.install_clis();
     lab.write("ps", json!({"stdout":table(3)}));

@@ -251,15 +251,15 @@
     },
     {
       "suite": "rust",
-      "test": "hostvitals::doctor::unprivileged_doctor_reads_every_available_cli_but_never_launches_root_tools",
-      "hash": "d2fb3c0cb076aa93",
-      "reason": "It runs the doctor binary and asserts each tool's check, the root tools' skips and the calls made; the ps unit test asserts only how one uid is parsed, so no assertion maps"
-    },
-    {
-      "suite": "rust",
       "test": "hostvitals::profile::live_ended_process_retains_the_same_report_that_was_summarized",
       "hash": "668314d3435cd28f",
       "reason": "It drives the real /usr/bin/sample on a real process that ends inside the window and checks the retained report against the answer and its 0600/0700 modes; the fixture test reads stand-in reports, so none of its assertions maps"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::doctor::unprivileged_doctor_reads_available_clis_but_never_launches_root_tools",
+      "hash": "3bf7e6c126675af6",
+      "reason": "It runs the doctor binary and asserts each tool's check, the root tools' skips and the calls made; the ps unit test asserts only how one uid is parsed, so no assertion maps"
     }
   ],
   "kept_files": [
@@ -382,7 +382,7 @@
   "measured": {
     "rust": {
       "uncovered_lines": 113,
-      "test_seconds": 14.821
+      "test_seconds": 15.912
     }
   }
 }

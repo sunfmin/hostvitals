@@ -350,6 +350,15 @@
       "function": "failed_window",
       "hash": "f78b0dfa36285118",
       "reason": "failed_window stands in for a network or disk reader thread that panicked, so the answer still names the window as skipped instead of crashing. The readers return errors, not panics, for every input a fixture can give; only a bug reaches it, so a fast test could not make it run, let alone assert what it decides."
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/now.rs",
+      "start": 213,
+      "end": 214,
+      "function": "answer (closure)",
+      "hash": "3de34bc159fafb2b",
+      "reason": "The native IOReport reader's refusal on a host whose private interface is gone, and an arm fixtures never reach: a fixture directory answers now-power itself, so only a real host without IOReport runs these lines, and no fast test can make one"
     }
   ],
   "measured": {

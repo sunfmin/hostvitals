@@ -300,6 +300,14 @@
       "commits_90d": 7,
       "commits_total": 7,
       "reason": "Already deep: one snapshot() over a private parser of ps's fields (signed uid, [[d-]h:]m:s.cc CPU time, lstart, ucomm); its churn is fixes to that parsing, each hidden behind the same interface, so nothing is worth changing"
+    },
+    {
+      "suite": "rust",
+      "file": "crates/cli/src/tools/df.rs",
+      "prod_lines": 108,
+      "commits_90d": 4,
+      "commits_total": 4,
+      "reason": "Already deep: now calls one snapshot() that hides df's arguments, header check, rows whose names hold spaces, duplicate mounts and checked 1024-byte conversion; the free-space rules live in policy::disk, args() is shared only with doctor's probe, and its churn is parsing fixes and tests behind that interface, so nothing is worth changing"
     }
   ],
   "kept_spans": [

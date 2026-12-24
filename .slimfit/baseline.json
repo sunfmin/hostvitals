@@ -260,6 +260,12 @@
       "test": "hostvitals::doctor::unprivileged_doctor_reads_available_clis_but_never_launches_root_tools",
       "hash": "3bf7e6c126675af6",
       "reason": "It runs the doctor binary and asserts each tool's check, the root tools' skips and the calls made; the ps unit test asserts only how one uid is parsed, so no assertion maps"
+    },
+    {
+      "suite": "rust",
+      "test": "hostvitals::now::network_host_total_overflow_skips_only_the_affected_direction",
+      "hash": "ebb59c0528e1ab11",
+      "reason": "Setups conflict: its nettop readings make bytes_in overflow the host total, so the host rate is null and skipped names exactly it and gpu_time_ms, while the elapsed-time test asserts a bytes_in total of 600 from its own readings; one run reads one pair, so a merge still pays both runs. No other test asserts a host network total's overflow"
     }
   ],
   "kept_files": [

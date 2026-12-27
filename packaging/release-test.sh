@@ -303,13 +303,22 @@ when)
     binaries
     run package >/dev/null
     skill="$repo/skills/hostvitals/SKILL.md"
-    sed -i.bak 's/^description: Use when /description: Observes things; use when /' "$skill"
+    refuses_description() {
+        for command in when build formula 'dry-run v9.8.7'; do
+            # shellcheck disable=SC2086 # the command's words
+            refuses $command
+            grep -qF "skills/hostvitals/SKILL.md's description $1" "$scratch/output" || fail "$command refused without naming the rule: $(cat "$scratch/output")"
+        done
+    }
+    # The limit counts characters, including the prefix, even with multibyte text.
+    limit="Use when $(printf 'x%.0s' {1..140})é"
+    sed -i.bak "s/^description: .*/description: $limit/" "$skill"
+    [ "$(run when)" = "$limit" ] || fail 'when changed a 150-character description'
+    sed -i.bak '/^description: /s/$/x/' "$skill"
+    refuses_description 'is over 150 characters'
+    sed -i.bak 's/^description: .*/description: Observes things; use when a Mac is slow./' "$skill"
     rm "$skill.bak"
-    for command in when formula 'dry-run v9.8.7'; do
-        # shellcheck disable=SC2086 # the command's words
-        refuses $command
-        grep -qF "skills/hostvitals/SKILL.md's description does not begin 'Use when'" "$scratch/output" || fail "$command refused without naming the rule: $(cat "$scratch/output")"
-    done
+    refuses_description "does not begin 'Use when'"
     # A cut refuses it before it commits, tags or builds anything.
     git -C "$repo" commit -qam 'No when'
     head=$(git -C "$repo" rev-parse HEAD)

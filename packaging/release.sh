@@ -11,14 +11,14 @@
 #   package          check both binaries' arch and --version, then archive them
 #   desc             check the formula's desc, Cargo.toml's description of
 #                    the hostvitals crate, its one home, and print it
-#   when             check the skill's description, skills/hostvitals/SKILL.md
-#                    its one home, which must begin `Use when`, and print it
+#   when             print the description from skills/hostvitals/SKILL.md
+#                    if it starts with `Use when` and is at most 150 characters
 #   formula          generate a Homebrew formula from the archives on stdout,
 #                    publishing nothing. It refuses a desc that breaks a rule
 #                    of `desc`'s, and exactly when skills/hostvitals/SKILL.md
 #                    exists marks the formula `# audience: agent` and copies
 #                    the skill's description as `# agent-when:`, refusing one
-#                    that breaks `when`'s rule
+#                    that breaks either rule of `when`
 #   dry-run <vX.Y.Z> the formula at that version, from no archives, their
 #                    sha256 left as @SHA256@: what to run after changing the
 #                    desc or the skill's description
@@ -133,18 +133,21 @@ desc() {
 
 SKILL=skills/$NAME/SKILL.md
 
-# When an agent should reach for the tool: the skill's description, refused
-# unless it begins `Use when`, the sentence the 80 characters of a desc
-# cannot hold.
+# The skill's description goes in the agent's tool list.
 when() {
     said=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 && sub(/^description: */, "") { print; exit }' "$ROOT/$SKILL")
     case "$said" in
-    "Use when "*) printf '%s\n' "$said" ;;
+    "Use when "*) ;;
     *)
         echo "release: $SKILL's description does not begin 'Use when', when an agent should reach for the tool: write it so" >&2
         exit 1
         ;;
     esac
+    if [ "$(printf '%s' "$said" | LC_ALL=en_US.UTF-8 wc -m)" -gt 150 ]; then
+        echo "release: $SKILL's description is over 150 characters. Shorten it and move details to the body." >&2
+        exit 1
+    fi
+    printf '%s\n' "$said"
 }
 
 # The formula's markers, the first lines inside its class, when the repo

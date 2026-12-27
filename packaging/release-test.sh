@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Exercises release.sh at its command-line interface, with real Mach-O
-# binaries and a local tap. GitHub is the only publishing stand-in.
+# Exercise both sendoff entry points with Mach-O fixtures and local stand-ins.
 set -euo pipefail
-# Fixtures own their build and distribution directories, regardless of the caller.
-unset CARGO_TARGET_DIR DIST
+unset CARGO_TARGET_DIR
 cd "$(dirname "$0")/.."
 root=$PWD
 scratch=$(mktemp -d)
@@ -11,77 +9,57 @@ trap 'rm -rf "$scratch"' EXIT
 
 fail() { echo "release test: $*" >&2; exit 1; }
 fixture() {
-    repo="$scratch/repo"
+    repo="$scratch/hostvitals"
+    out="$scratch/out with spaces"
     mkdir -p "$repo/packaging"
     cp packaging/release.sh "$repo/packaging/"
     cp Cargo.toml Cargo.lock "$repo/"
     cp -R crates skills "$repo/"
-    printf '/target/\n/dist/\n' >"$repo/.gitignore"
-    git -C "$repo" init -q
-    git -C "$repo" config user.name 'Release Test'
-    git -C "$repo" config user.email 'release-test@example.invalid'
-    git -C "$repo" add .
-    git -C "$repo" commit -qm 'Fixture'
-    v=$("$repo/packaging/release.sh" version)
-    git -C "$repo" tag "v$v"
+    v=$(cargo pkgid --offline --locked -p hostvitals | sed 's/.*[#@]//')
+    toolchain
 }
 run() { "$repo/packaging/release.sh" "$@"; }
 refuses() {
     if run "$@" >"$scratch/output" 2>&1; then fail "accepted $*"; fi
 }
-# Where rustup's cargo builds: its target directory, CARGO_TARGET_DIR's when set.
-binary() {
-    destination=${CARGO_TARGET_DIR:-$repo/target}/$1/release
-    architecture=$2
-    release=$3
-    mkdir -p "$destination"
-    printf '#include <stdio.h>\nint main(void) { puts("hostvitals %s"); return 0; }\n' "$release" >"$scratch/main.c"
-    clang -arch "$architecture" "$scratch/main.c" -o "$destination/hostvitals"
-}
-binaries() {
-    binary aarch64-apple-darwin arm64 "$v"
-    binary x86_64-apple-darwin x86_64 "$v"
-}
-
-# GitHub's stand-in: a local tap and release directory behind a fake gh.
+# The GitHub release and the tap both stay in the fixture.
 github() {
-    export RELEASE_TEST_TAP="$scratch/tap.git" RELEASE_TEST_RELEASES="$scratch/releases"
-    git init --bare -q "$RELEASE_TEST_TAP"
-    git clone -q "$RELEASE_TEST_TAP" "$scratch/tap-seed" 2>/dev/null
-    git -C "$scratch/tap-seed" -c user.name=Test -c user.email=test@example.invalid commit --allow-empty -qm 'Tap'
-    git -C "$scratch/tap-seed" push -q origin HEAD
+    export RELEASE_TEST_TAP="$scratch/hostvitals.rb" RELEASE_TEST_RELEASES="$scratch/releases"
     mkdir -p "$scratch/tools" "$RELEASE_TEST_RELEASES"
     cat >"$scratch/tools/gh" <<'SH'
 #!/bin/sh
 set -eu
 if [ "$1 $2" = 'repo clone' ]; then
-    [ "${RELEASE_TEST_FAIL_TAP:-}" != yes ] || exit 1
     [ "$3" = sunfmin/homebrew-tap ] || exit 2
-    exec git clone --quiet "$RELEASE_TEST_TAP" "$4"
+    mkdir -p "$4/Formula"
+    exit 0
 fi
-[ "$1" = release ] || exit 2
-operation=$2
-tag=$3
+[ "$1 $2" = "release create" ] || exit 2
+destination=$RELEASE_TEST_RELEASES/$3
+mkdir "$destination"
 shift 3
-destination=$RELEASE_TEST_RELEASES/$tag
-case "$operation" in
-view) [ -d "$destination" ]; exit ;;
-create) mkdir -p "$destination" ;;
-upload) [ -d "$destination" ] || exit 1 ;;
-*) exit 2 ;;
-esac
 while [ "$#" -gt 0 ]; do
     case "$1" in
     -R|--repo) [ "$2" = sunfmin/hostvitals ] || exit 2; shift 2 ;;
     --title) shift 2 ;;
-    --verify-tag|--generate-notes|--clobber) shift ;;
+    --verify-tag) shift ;;
+    --notes-file) cp "$2" "$destination/notes"; shift 2 ;;
     *) cp "$1" "$destination/"; shift ;;
     esac
 done
 SH
-    chmod +x "$scratch/tools/gh"
-    export PATH="$scratch/tools:$PATH"
-    export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.invalid
+    cat >"$scratch/tools/git" <<'SH'
+#!/bin/sh
+set -eu
+[ "$1" = -C ] || exit 2
+case "$3" in
+add|commit) ;;
+push) cp "$2/Formula/hostvitals.rb" "$RELEASE_TEST_TAP" ;;
+*) exit 2 ;;
+esac
+SH
+    chmod +x "$scratch/tools/gh" "$scratch/tools/git"
+    [ "$(command -v gh)" = "$scratch/tools/gh" ] && [ "$(command -v git)" = "$scratch/tools/git" ] || fail 'missing publishing stand-ins'
 }
 # rustup's stand-in, and a cargo that builds a binary printing the version.
 toolchain() {
@@ -97,21 +75,26 @@ target) printf 'aarch64-apple-darwin\n'; [ "${RELEASE_TEST_NO_INTEL:-}" = yes ] 
 *) exit 2 ;;
 esac
 SH
-    # Like huacnlee/cargo, it ignores CARGO_TARGET_DIR, builds into ./target
-    # and says so in what it reports.
+    # Exercise both a configured target directory and a cargo that ignores it.
     cat >"$scratch/tools/cargo" <<'SH'
 #!/bin/sh
 set -eu
-unset CARGO_TARGET_DIR
+[ "${RELEASE_TEST_IGNORE_TARGET:-}" != yes ] || unset CARGO_TARGET_DIR
 if [ "$1" != build ]; then exec "$RELEASE_TEST_CARGO" "$@"; fi
-[ "$RUSTUP_TOOLCHAIN" = stable ] || exit 1
+[ "$RUSTUP_TOOLCHAIN" = stable ] && [ "$HOSTVITALS_RELEASE" = 1 ] || exit 1
 printf '%s\n' "$*" >>"$RELEASE_TEST_CALLS"
 while [ "$1" != --target ]; do shift; done
 target=$2
-case "$target" in aarch64-apple-darwin) architecture=arm64 ;; x86_64-apple-darwin) architecture=x86_64 ;; *) exit 2 ;; esac
-mkdir -p "target/$target/release"
+case "$target" in
+aarch64-apple-darwin) architecture=arm64 ;;
+x86_64-apple-darwin) architecture=${RELEASE_TEST_INTEL_ARCH:-x86_64}
+    RELEASE_TEST_VERSION=${RELEASE_TEST_INTEL_VERSION:-$RELEASE_TEST_VERSION} ;;
+*) exit 2 ;;
+esac
+dst=${CARGO_TARGET_DIR:-target}/$target/release
+mkdir -p "$dst"
 printf '#include <stdio.h>\nint main(void) { puts("hostvitals %s"); return 0; }\n' "$RELEASE_TEST_VERSION" |
-    clang -arch "$architecture" -x c - -o "target/$target/release/hostvitals"
+    clang -arch "$architecture" -x c - -o "$dst/hostvitals"
 SH
     chmod +x "$scratch/tools/"*
     export PATH="$scratch/tools:$PATH"
@@ -119,61 +102,60 @@ SH
 
 case "${1:-all}" in
 all)
-    # Exercise every fixture with build and distribution overrides from the caller.
-    export CARGO_TARGET_DIR="$scratch/inherited-target" DIST="$scratch/inherited-dist"
-    for test in set check build package formula desc when dry-run publish cut; do
+    export CARGO_TARGET_DIR="$scratch/inherited-target"
+    for test in build package publish desc when dry-run; do
         "$root/packaging/release-test.sh" "$test"
     done
     ;;
-publish)
-    fixture
-    binaries
-    run package >/dev/null
-    github
-    export RELEASE_TEST_FAIL_TAP=yes
-    refuses publish
-    for file in "hostvitals-$v-macos-arm64.tar.gz" "hostvitals-$v-macos-x86_64.tar.gz" SHA256SUMS hostvitals.rb; do
-        [ -s "$RELEASE_TEST_RELEASES/v$v/$file" ] || fail "release lacks $file before tap push"
-    done
-    unset RELEASE_TEST_FAIL_TAP
-    run publish
-    run formula >"$scratch/expected.rb"
-    git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
-    cmp "$scratch/expected.rb" "$scratch/pushed.rb"
-    before=$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)
-    run publish
-    [ "$(git --git-dir="$RELEASE_TEST_TAP" rev-parse HEAD)" = "$before" ] || fail 'retry made a redundant tap commit'
-    cmp "$scratch/expected.rb" "$RELEASE_TEST_RELEASES/v$v/hostvitals.rb"
-    (cd "$RELEASE_TEST_RELEASES/v$v" && shasum -a 256 -c SHA256SUMS)
-    echo 'release test: publish passed'
-    ;;
 build)
     fixture
-    toolchain
-    export CARGO_TARGET_DIR="$scratch/ignored-target"
+    export CARGO_TARGET_DIR="$scratch/ignored-target" RELEASE_TEST_IGNORE_TARGET=yes
     export RELEASE_TEST_NO_INTEL=yes
     refuses doctor
     grep -q 'rustup target add --toolchain stable x86_64-apple-darwin' "$scratch/output"
-    refuses build
+    refuses build "v$v" "$out"
     [ ! -e "$scratch/calls" ] || fail 'built before checking prerequisites'
     unset RELEASE_TEST_NO_INTEL
     run doctor
-    run build
+    refuses build v9.8.7 "$out"
+    [ ! -e "$scratch/calls" ] || fail 'built with a version different from Cargo'
+    run build "v$v" "$out"
     [ "$(wc -l <"$scratch/calls" | tr -d ' ')" = 2 ] || fail 'did not build exactly two targets'
     for target in aarch64-apple-darwin x86_64-apple-darwin; do
-        grep -q "build --release --locked -p hostvitals --target $target" "$scratch/calls"
+        grep -q "build --release --locked --offline -p hostvitals --target $target" "$scratch/calls"
     done
-    run package >/dev/null
+    [ "$(lipo -archs "$out/hostvitals")" = "x86_64 arm64" ] || fail 'expected a universal executable'
+    [ "$("$out/hostvitals" --version)" = "hostvitals $v" ] || fail 'wrong sendoff version'
+    run dry-run "v$v" >"$scratch/template.rb"
+    cmp "$scratch/template.rb" "$out/hostvitals.rb"
     [ ! -e "$CARGO_TARGET_DIR" ] || fail 'the fixture cargo honoured CARGO_TARGET_DIR'
     echo 'release test: build passed'
     ;;
-formula)
+publish)
     fixture
-    refuses formula
-    binaries
-    run package >/dev/null
-    run formula >"$scratch/hostvitals.rb"
-    ruby - "$scratch/hostvitals.rb" "$repo/dist" "$v" <<'RUBY'
+    run build "v$v" "$out"
+    mv "$repo/target" "$scratch/unused"
+    github
+    printf 'Release notes\nAnother change\n' >"$scratch/notes"
+    refuses publish v9.8.7 "$out" "$scratch/notes"
+    [ ! -e "$RELEASE_TEST_TAP" ] || fail 'pushed a different version'
+    run publish "v$v" "$out" "$scratch/notes"
+    release="$RELEASE_TEST_RELEASES/v$v"
+    cmp "$release/notes" "$scratch/notes"
+    cmp "$release/hostvitals.rb" "$RELEASE_TEST_TAP"
+    (cd "$release" && shasum -a 256 -c SHA256SUMS)
+    for arch in arm64 x86_64; do
+        file="$release/hostvitals-$v-macos-$arch.tar.gz"
+        [ "$(tar -tzf "$file")" = hostvitals ] || fail "archive contents: $file"
+        mkdir -p "$scratch/$arch"
+        tar -xzf "$file" -C "$scratch/$arch"
+        case "$arch" in arm64) target=aarch64-apple-darwin ;; x86_64) target=x86_64-apple-darwin ;; esac
+        cmp "$scratch/unused/$target/release/hostvitals" "$scratch/$arch/hostvitals"
+        [ "$(lipo -archs "$scratch/$arch/hostvitals")" = "$arch" ] || fail "archive arch: $arch"
+        [ "$(arch "-$arch" "$scratch/$arch/hostvitals" --version)" = "hostvitals $v" ] || fail "archive version: $arch"
+    done
+    refuses publish "v$v" "$out" "$scratch/notes"
+    ruby - "$RELEASE_TEST_TAP" "$release" "$v" <<'RUBY'
 require 'digest'
 class Formula
   class << self
@@ -227,44 +209,25 @@ RUBY
     [ "$(sed -n 3p "$scratch/hostvitals.rb")" = "  # agent-when: $(run when)" ] || fail "the agent-when line is not the skill's description, after the audience marker"
     grep -qF "desc \"$(run desc)\"" "$scratch/hostvitals.rb" || fail "formula desc is not Cargo.toml's description"
     rm -r "$repo/skills"
-    run formula >"$scratch/no-skill.rb"
+    run dry-run "v$v" >"$scratch/no-skill.rb"
     ! grep -q 'audience\|agent-when' "$scratch/no-skill.rb" || fail 'formula marked for agents without a skill'
     ruby -c "$scratch/no-skill.rb" >/dev/null
-    echo 'release test: formula passed'
+    echo 'release test: publish passed'
     ;;
 package)
     fixture
-    binaries
-    binary x86_64-apple-darwin x86_64 "$v+1.g1234567"
-    refuses package
-    [ ! -e "$repo/dist/hostvitals-$v-macos-arm64.tar.gz" ] || fail 'partial package before checking both versions'
-    binary x86_64-apple-darwin arm64 "$v"
-    refuses package
-    binary x86_64-apple-darwin x86_64 "$v"
-    run package
-    for arch in arm64 x86_64; do
-        file="$repo/dist/hostvitals-$v-macos-$arch.tar.gz"
-        [ "$(tar -tzf "$file")" = hostvitals ] || fail "archive contents: $file"
-        mkdir -p "$scratch/$arch"
-        tar -xzf "$file" -C "$scratch/$arch"
-        [ "$(lipo -archs "$scratch/$arch/hostvitals")" = "$arch" ] || fail "archive arch: $arch"
-        [ "$(arch "-$arch" "$scratch/$arch/hostvitals" --version)" = "hostvitals $v" ] || fail "archive version: $arch"
-    done
-    (cd "$repo/dist" && shasum -a 256 -c SHA256SUMS)
-    DIST="$scratch/archives with spaces" run package >/dev/null
-    (cd "$scratch/archives with spaces" && shasum -a 256 -c SHA256SUMS)
-    # rustup's cargo builds in CARGO_TARGET_DIR; ./target's binaries are not it.
     export CARGO_TARGET_DIR="$scratch/configured-target"
-    refuses package
-    grep -q "$CARGO_TARGET_DIR/aarch64-apple-darwin/release/hostvitals is missing" "$scratch/output" || fail "package did not look in CARGO_TARGET_DIR: $(cat "$scratch/output")"
-    binaries
-    run package >/dev/null
+    RELEASE_TEST_INTEL_VERSION="$v+1.g1234567" refuses build "v$v" "$out"
+    grep -qF "$v+1.g1234567" "$scratch/output" || fail 'wrong Intel version went unnoticed'
+    RELEASE_TEST_INTEL_ARCH=arm64 refuses build "v$v" "$out"
+    grep -qF 'not a thin x86_64 binary' "$scratch/output" || fail 'wrong Intel architecture went unnoticed'
+    [ ! -e "$out/hostvitals" ] || fail 'assembled before checking both binaries'
+    run build "v$v" "$out"
+    [ -x "$CARGO_TARGET_DIR/aarch64-apple-darwin/release/hostvitals" ] || fail 'ignored configured target'
     echo 'release test: package passed'
     ;;
 desc)
     fixture
-    binaries
-    run package >/dev/null
     manifest="$repo/crates/cli/Cargo.toml"
     cp "$manifest" "$scratch/manifest"
     describe() {
@@ -286,7 +249,7 @@ desc)
         'Reads a Mac.|ends with a period'; do
         describe "${case%%|*}"
         [ -n "${case%%|*}" ] || describe
-        refuses formula
+        refuses build "v$v" "$out"
         grep -qF "${case#*|}" "$scratch/output" || fail "'${case%%|*}' refused without naming its rule: $(cat "$scratch/output")"
         refuses desc
         refuses dry-run v9.8.7
@@ -295,20 +258,17 @@ desc)
     run desc >/dev/null
     describe "Reads a Mac's CPU, memory, disk and process health without changing anything"
     [ "$(run desc)" = "Reads a Mac's CPU, memory, disk and process health without changing anything" ]
-    run formula >/dev/null
+    run dry-run "v$v" >/dev/null
     echo 'release test: desc passed'
     ;;
 when)
     fixture
-    binaries
-    run package >/dev/null
     skill="$repo/skills/hostvitals/SKILL.md"
     refuses_description() {
-        for command in when build formula 'dry-run v9.8.7'; do
-            # shellcheck disable=SC2086 # the command's words
-            refuses $command
-            grep -qF "skills/hostvitals/SKILL.md's description $1" "$scratch/output" || fail "$command refused without naming the rule: $(cat "$scratch/output")"
-        done
+        refuses when
+        refuses dry-run "v$v"
+        refuses build "v$v" "$out"
+        grep -qF "skills/hostvitals/SKILL.md's description $1" "$scratch/output" || fail "wrong rule: $(cat "$scratch/output")"
     }
     # The limit counts characters, including the prefix, even with multibyte text.
     limit="Use when $(printf 'x%.0s' {1..140})é"
@@ -319,12 +279,7 @@ when)
     sed -i.bak 's/^description: .*/description: Observes things; use when a Mac is slow./' "$skill"
     rm "$skill.bak"
     refuses_description "does not begin 'Use when'"
-    # A cut refuses it before it commits, tags or builds anything.
-    git -C "$repo" commit -qam 'No when'
-    head=$(git -C "$repo" rev-parse HEAD)
-    refuses cut v9.8.7
-    [ "$(git -C "$repo" rev-parse HEAD)" = "$head" ] || fail 'a cut refused for its when committed first'
-    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'a cut refused for its when tagged first'
+    [ ! -e "$scratch/calls" ] || fail 'built before checking the skill'
     echo 'release test: when passed'
     ;;
 dry-run)
@@ -333,66 +288,10 @@ dry-run)
     [ ! -e "$repo/dist" ] || fail 'the dry run made archives'
     ruby -c "$scratch/dry.rb" >/dev/null
     grep -q '^  version "9.8.7"$' "$scratch/dry.rb" || fail 'the dry run is not at its version'
-    [ "$(grep -c '^    sha256 "@SHA256@"$' "$scratch/dry.rb")" = 2 ] || fail 'the dry run does not leave both sha256 as @SHA256@'
+    [ "$(grep -c '^    url "@URL@"$' "$scratch/dry.rb")" = 2 ] || fail 'missing URL placeholders'
+    [ "$(grep -c '^    sha256 "@SHA256@"$' "$scratch/dry.rb")" = 2 ] || fail 'missing SHA-256 placeholders'
     [ "$(sed -n 2,3p "$scratch/dry.rb")" = "$(printf '  # audience: agent\n  # agent-when: %s' "$(run when)")" ] || fail 'the dry run lacks the agent markers'
     echo 'release test: dry-run passed'
     ;;
-cut)
-    fixture
-    git -C "$repo" tag -d "v$v" >/dev/null
-    git init --bare -q "$scratch/origin.git"
-    git -C "$repo" remote add origin "$scratch/origin.git"
-    git -C "$repo" push -q origin HEAD
-    toolchain
-    github
-    export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.invalid
-    export RELEASE_TEST_VERSION=9.8.7
-    refuses cut 9.8.7
-    grep -qF 'clean checkout' "$scratch/output" || fail "cut did not explain its prerequisites: $(cat "$scratch/output")"
-    grep -qF 'packaging/release.sh cut v1.2.3' "$scratch/output" || fail "cut did not show a valid tag: $(cat "$scratch/output")"
-    export RELEASE_TEST_FAIL_TAP=yes
-    refuses cut v9.8.7
-    [ -z "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7)" ] || fail 'a failed cut left its tag on origin'
-    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'a failed cut left its tag here'
-    unset RELEASE_TEST_FAIL_TAP
-    git -C "$repo" reset -q --hard HEAD~1
-    run cut v9.8.7 >/dev/null
-    head=$(git -C "$repo" rev-parse HEAD)
-    [ "$(git -C "$repo" log -1 --format=%s)" = 'hostvitals 9.8.7' ] || fail 'the cut did not commit its version'
-    [ "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7 | cut -f1)" = "$head" ] || fail "origin's v9.8.7 is not the cut's commit"
-    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'the cut left a local tag'
-    git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
-    grep -q '^  version "9.8.7"$' "$scratch/pushed.rb" || fail 'the tap lacks 9.8.7'
-    grep -qx '  # audience: agent' "$scratch/pushed.rb" || fail 'the tap formula lacks its audience marker'
-    [ -s "$RELEASE_TEST_RELEASES/v9.8.7/hostvitals-9.8.7-macos-arm64.tar.gz" ] || fail 'the release lacks its archive'
-    echo 'release test: cut passed'
-    ;;
-check)
-    fixture
-    refuses check v9.9.9
-    run check "v$v"
-    echo '# changed' >>"$repo/Cargo.toml"
-    refuses check "v$v"
-    git -C "$repo" add Cargo.toml
-    git -C "$repo" commit -qm 'Past the tag'
-    refuses check "v$v"
-    echo 'release test: check passed'
-    ;;
-set)
-    fixture
-    run set 7.8.9
-    [ "$(run version)" = 7.8.9 ] || fail 'version was not set'
-    for name in hostvitals hostvitals-policy; do
-        got=$(awk -v name="$name" '$0 == "name = \"" name "\"" { found=1; next } found && /^version = / { print; exit }' "$repo/Cargo.lock")
-        [ "$got" = 'version = "7.8.9"' ] || fail "$name lock version: $got"
-    done
-    cp "$repo/Cargo.lock" "$scratch/lock"
-    run set 7.8.9
-    cmp "$scratch/lock" "$repo/Cargo.lock"
-    refuses set '1.2.3" bad'
-    refuses set $'1.2.3\nbad'
-    [ "$(run version)" = 7.8.9 ] || fail 'invalid version changed manifest'
-    echo 'release test: set passed'
-    ;;
-*) fail 'usage: release-test.sh set|check|build|package|formula|desc|when|dry-run|publish|cut' ;;
+*) fail 'usage: release-test.sh build|package|publish|desc|when|dry-run' ;;
 esac

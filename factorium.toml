@@ -15,15 +15,6 @@ fast_limit = 1200
 # run it again.
 regenerated = [".slimfit/baseline.json", ".docfit/baseline.json"]
 
-# A release as packaging/release.sh's `cut` says: the version committed and
-# tagged, both macOS archives built here and checked, the tag pushed, then
-# the archives and the formula put on this repo's release and the formula on
-# sunfmin/homebrew-tap.
-[cut]
-steps = ["packaging/release.sh cut $FACTORIUM_VERSION"]
-formula = "sunfmin/tap/hostvitals"
-limit = 1800
-
 # What finds debt, not regressions: each fit files its tasks as issues here.
 [idle]
 tasks = "slimfit --version && truefit --version && docfit --version && slimfit next --all && truefit next --all && docfit next --all"

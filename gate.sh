@@ -36,18 +36,24 @@ awk '!/^\{/' "$flux_log" >&2
 
 cargo clippy --workspace --all-targets --quiet -- -D warnings
 
+require_version() {
+    said=$("$1" --version 2>&1) || said="no $1: $said"
+    has=$(printf '%s\n' "$said" | sed -nE "s/^$1 ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p")
+    if [ "$(printf '%s\n' "$2" "$has" | sort -t. -k1,1n -k2,2n -k3,3n | sed -n 1p)" != "$2" ]; then
+        echo "gate: \`$1 check\` needs $1 $2 or newer, got '$said'. Run brew upgrade sunfmin/tap/$1 (or brew install sunfmin/tap/$1)." >&2
+        exit 1
+    fi
+}
+
 packaging/release-test.sh
+require_version sendoff 0.1.0
+sendoff check
 
 # Each document in its one home, within its budget (docfit.toml).
 docfit check
 
 # Every tie to the real system truefit can judge without it (truefit.toml).
-truefit_said=$(truefit --version 2>&1) || truefit_said="no truefit: $truefit_said"
-truefit_has=$(printf '%s\n' "$truefit_said" | sed -n 's/^truefit \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
-if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | sed -n 1p)" != 0.1.44 ]; then
-    echo "gate: \`truefit check\` needs truefit 0.1.44 or newer, and this is: $truefit_said. Upgrade it: brew upgrade sunfmin/tap/truefit (or brew install sunfmin/tap/truefit)." >&2
-    exit 1
-fi
+require_version truefit 0.1.44
 truefit check
 
 # The tests, run by slimfit under nextest, which holds each to the limit

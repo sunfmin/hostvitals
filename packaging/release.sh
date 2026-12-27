@@ -1,5 +1,5 @@
 #!/bin/sh
-# Release operations. The fleet's sequence lives in docs/agents/afkconvoy.md.
+# Release hostvitals only when the owner asks.
 #
 #   version          print the version Cargo builds
 #   set <version>    set the workspace and lockfile versions (X.Y.Z)
@@ -23,15 +23,12 @@
 #                    sha256 left as @SHA256@: what to run after changing the
 #                    desc or the skill's description
 #   release          upload archives, checksums and generated formula to GitHub
-#   tap              generate and push Formula/hostvitals.rb to sunfmin/tap
+#   tap              push Formula/hostvitals.rb to sunfmin/homebrew-tap
 #   publish          release, then tap; safe to retry after a partial failure
-#   cut <vX.Y.Z>     what factorium.toml's [cut] runs, at the base's tip:
-#                    set the version and commit it, tag it, doctor, build,
-#                    package, push the tag to origin, publish. factorium then
-#                    tags what it left at HEAD (the tag already there) and
-#                    upgrades sunfmin/tap/hostvitals. A cut that fails takes
-#                    back the tag it pushed, so the next cut is this version
-#                    again
+#   cut <vX.Y.Z>     from clean main, commit and tag the version, build,
+#                    package, push the tag to origin and publish. Removes the
+#                    local tag on exit and retracts a tag it pushed on failure.
+#                    The director pushes main separately after a green gate.
 #
 # DIST overrides dist/. Binaries are read from the target directory cargo
 # metadata reports, whatever sets it: huacnlee/cargo ignores CARGO_TARGET_DIR.
@@ -386,7 +383,7 @@ cut)
     tag=${2:?usage: release.sh cut <vX.Y.Z>}
     to=${tag#v}
     if [ "$tag" = "$to" ] || [ -n "$(git status --porcelain)" ]; then
-        echo "release: cut takes vX.Y.Z on a clean checkout, as factorium gives it: packaging/release.sh cut v1.2.3" >&2
+        echo "release: cut requires a clean checkout and a version tag, for example packaging/release.sh cut v1.2.3" >&2
         exit 2
     fi
     "$SCRIPT" dry-run "$tag" >/dev/null

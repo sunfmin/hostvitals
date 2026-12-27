@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The definition of "may land": the same for a person and for afkconvoy.
+# The director runs this once on the combined change before pushing main.
 set -euo pipefail
 cd "$(dirname "$0")"
 

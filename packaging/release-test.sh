@@ -119,7 +119,7 @@ SH
 
 case "${1:-all}" in
 all)
-    # Exercise every fixture with the overrides inherited in convoy candidate gates.
+    # Exercise every fixture with build and distribution overrides from the caller.
     export CARGO_TARGET_DIR="$scratch/inherited-target" DIST="$scratch/inherited-dist"
     for test in set check build package formula desc when dry-run publish cut; do
         "$root/packaging/release-test.sh" "$test"
@@ -348,6 +348,8 @@ cut)
     export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.invalid
     export RELEASE_TEST_VERSION=9.8.7
     refuses cut 9.8.7
+    grep -qF 'clean checkout' "$scratch/output" || fail "cut did not explain its prerequisites: $(cat "$scratch/output")"
+    grep -qF 'packaging/release.sh cut v1.2.3' "$scratch/output" || fail "cut did not show a valid tag: $(cat "$scratch/output")"
     export RELEASE_TEST_FAIL_TAP=yes
     refuses cut v9.8.7
     [ -z "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7)" ] || fail 'a failed cut left its tag on origin'
@@ -358,7 +360,7 @@ cut)
     head=$(git -C "$repo" rev-parse HEAD)
     [ "$(git -C "$repo" log -1 --format=%s)" = 'hostvitals 9.8.7' ] || fail 'the cut did not commit its version'
     [ "$(git -C "$repo" ls-remote origin refs/tags/v9.8.7 | cut -f1)" = "$head" ] || fail "origin's v9.8.7 is not the cut's commit"
-    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'the cut left a local tag for factorium to trip on'
+    [ -z "$(git -C "$repo" tag -l v9.8.7)" ] || fail 'the cut left a local tag'
     git --git-dir="$RELEASE_TEST_TAP" show HEAD:Formula/hostvitals.rb >"$scratch/pushed.rb"
     grep -q '^  version "9.8.7"$' "$scratch/pushed.rb" || fail 'the tap lacks 9.8.7'
     grep -qx '  # audience: agent' "$scratch/pushed.rb" || fail 'the tap formula lacks its audience marker'

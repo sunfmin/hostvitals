@@ -12,11 +12,9 @@
 #   ./verify.sh <cargo flux arguments>
 #   ./verify.sh --list          print the name of each Flux crate, and exit
 #   ./verify.sh --toolchain     check only that the toolchain is installed and
-#                               the newest the tap has, and exit: the gate need
-#                               that docs/agents/afkconvoy.md declares
+#                               the newest the tap has, and exit
 #   ./verify.sh install         install the toolchain, or upgrade it to the
-#                               newest the tap has, then check as --toolchain
-#                               does: that gate need's install
+#                               newest the tap has, then check as --toolchain does
 #
 # Before each crate it prints `verify: checking <its directory>` on stdout.
 set -e

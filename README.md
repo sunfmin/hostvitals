@@ -21,7 +21,9 @@ npx skills add sunfmin/hostvitals
 
 Some measurements need root and are skipped without it. hostvitals never runs `sudo` itself; `hostvitals doctor` reports the observation capabilities here and the fixes for anything missing.
 
-Build locally with `cargo build --locked -p hostvitals` on macOS arm64 or x86_64; install nextest with `brew install cargo-nextest`. `./gate.sh` is the same gate locally and in CI, and lists its steps: format, Flux, clippy, release packaging, docfit, truefit, then nextest under `slimfit check`.
+## Development
+
+Build locally with `cargo build --locked -p hostvitals` on macOS arm64 or x86_64. Install nextest with `brew install cargo-nextest`. The gate checks formatting, Flux, Clippy, release packaging, Docfit and Truefit, then runs nextest under `slimfit check`.
 
 Flux comes from Homebrew's `sunfmin/tap/flux-toolchain`, with the `fixpoint`, `z3` and Rust nightly it runs on; `./verify.sh` refuses an older or missing one, and `./verify.sh install` installs or upgrades it. The `flux-rs` crates in `Cargo.toml` are pinned to the Flux commit that `brew info sunfmin/tap/flux-toolchain` names.
 
@@ -29,4 +31,18 @@ The effect crate, `crates/cli`, owns native reads, CLI execution and JSON. The p
 
 [GLOSSARY.md](GLOSSARY.md) defines the domain language. [docs/adr](docs/adr) records the decisions: the platform, the sources, observing only, the scope, the Windows, and that hostvitals is the host's one observer.
 
-factorium cuts releases on an Apple Silicon Mac with Rosetta and stable Rust's two Mac targets: `packaging/release.sh cut` is the sequence and lists each step. The formula, generated from the archives, goes to `sunfmin/homebrew-tap`; its `desc` is `crates/cli/Cargo.toml`'s `description`, checked by the release.
+One director coordinates work with `ringmaster` in one directory on the default branch, `main`. The director runs `./gate.sh` once on the combined change and pushes `main` directly when it passes. Keep deferred work in GitHub issues.
+
+Review tasks with `slimfit next --all`, `truefit next --all` or `docfit next --all`. From their Rex pane, the director can assign one with `ringmaster start` or queue a batch when the tool's `next --help` lists `--plan`.
+
+```sh
+slimfit next --all --plan | ringmaster plan --crew 'hostvitals tests' --plan-file -
+```
+
+Keep `ringmaster wait` running to start dependent tasks and receive reports. Review decisions and results with `ringmaster log`.
+
+## Releases
+
+Only when the owner asks, run `packaging/release.sh cut vX.Y.Z` from a clean checkout of `main` on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets.
+
+The script checks the formula's `desc` from `crates/cli/Cargo.toml` and its `agent-when` from the skill. It publishes both archives to GitHub and pushes the formula to `sunfmin/homebrew-tap`, whose [README workflow](https://github.com/sunfmin/homebrew-tap/blob/main/.github/workflows/readme.yml) updates the listing.

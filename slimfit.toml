@@ -1,5 +1,4 @@
-# The tests slimfit runs in place of cargo's (`slimfit help factorium`), by
-# its Rust preset; `slimfit init` measures them into .slimfit/baseline.json.
+# Slimfit's Rust preset runs the tests against .slimfit/baseline.json.
 [[suite]]
 name = "rust"
 preset = "rust"
@@ -9,7 +8,6 @@ root = "."
 # build's own target directory, with its flags.
 build_command = 'eval "$(cargo llvm-cov show-env --export-prefix)" && cargo build --locked --quiet -p hostvitals --example probe-cli'
 
-# The mutants of everything since the base run at promotion, none at a
-# landing (`slimfit help factorium`).
+# Check the whole change against the default branch before the director pushes.
 [check]
-mutants_target = "origin/main"
+target = "origin/main"

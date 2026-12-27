@@ -1,3 +1,2 @@
 needs = ["docfit", "truefit", "slimfit"]
 version_file = "Cargo.toml"
-publish = "self"

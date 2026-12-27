@@ -43,6 +43,8 @@ Keep `ringmaster wait` running to start dependent tasks and receive reports. Rev
 
 ## Releases
 
-The gate runs `sendoff check` offline on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets. With sendoff 0.1.0, [signature verification](docs/adr/0014-sendoff-releases-hostvitals.md) would fail after publication.
+The gate runs `sendoff check` offline on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets.
 
 Wait for the owner to request a release. Run `sendoff plan hostvitals`, review the version, commits and any refusals, then run `sendoff run <plan id>`.
+
+The [tap's `hostvitals-vX.Y.Z` release](https://github.com/sunfmin/homebrew-tap/releases) carries the signed and notarized universal Mac binary. Earlier archives stay on [this repository's releases](https://github.com/sunfmin/hostvitals/releases).

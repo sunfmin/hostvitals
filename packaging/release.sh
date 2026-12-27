@@ -1,17 +1,16 @@
 #!/bin/sh
-# sendoff checks a universal binary, then publishes separate Mac archives
-# from the same build on this repository's GitHub release.
+# sendoff and the tap build the same universal executable and formula.
+# The tap signs, notarizes and publishes the archive.
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 
 NAME=hostvitals
 REPO=sunfmin/hostvitals
-TAP=sunfmin/homebrew-tap
 ARCHES="arm64 x86_64"
 
 usage() {
-    echo "usage: release.sh build vX.Y.Z OUT | publish vX.Y.Z OUT NOTES | doctor | desc | when | dry-run vX.Y.Z" >&2
+    echo "usage: release.sh build vX.Y.Z OUT | doctor | desc | when | dry-run vX.Y.Z" >&2
     exit 2
 }
 
@@ -41,7 +40,7 @@ metadata() {
         echo "release: jq reads cargo metadata and is missing: brew install jq" >&2
         exit 1
     }
-    cargo metadata --manifest-path "$ROOT/Cargo.toml" --format-version 1 --no-deps --offline --locked 2>/dev/null | jq -er "$1"
+    cargo metadata --manifest-path "$ROOT/Cargo.toml" --format-version 1 --no-deps --locked | jq -er "$1"
 }
 
 # The formula's desc: the crate's description, refused, naming the rule, when
@@ -104,7 +103,7 @@ audience() {
     fi
 }
 
-# The publisher fills the two placeholders in each architecture's block.
+# The tap fills in the URL and digest of its signed archive.
 formula() {
     desc=$(desc)
     marks=$(audience)
@@ -117,14 +116,8 @@ class Hostvitals < Formula$marks
 
   depends_on :macos
 
-  on_arm do
-    url "@URL@"
-    sha256 "@SHA256@"
-  end
-  on_intel do
-    url "@URL@"
-    sha256 "@SHA256@"
-  end
+  url "@URL@"
+  sha256 "@SHA256@"
 
   def install
     bin.install "hostvitals"
@@ -178,8 +171,13 @@ doctor() {
     for architecture in $ARCHES; do
         rust_target=$(target "$architecture")
         if ! printf '%s\n' "$installed" | grep -qx "$rust_target"; then
-            echo "release: stable lacks $rust_target: rustup target add --toolchain stable $rust_target" >&2
-            lacks=yes
+            # The tap starts with a clean runner. sendoff check runs offline.
+            if [ "${1:-}" = build ] && [ "${CARGO_NET_OFFLINE:-}" != true ]; then
+                "$rustup" target add --toolchain stable "$rust_target"
+            else
+                echo "release: stable lacks $rust_target: rustup target add --toolchain stable $rust_target" >&2
+                lacks=yes
+            fi
         fi
         if ! arch "-$architecture" /usr/bin/true 2>/dev/null; then
             case "$architecture" in
@@ -210,7 +208,7 @@ build)
     mkdir -p "$out"
     formula "$version" >"$out/$NAME.rb"
     ruby -c "$out/$NAME.rb" >/dev/null
-    doctor
+    doctor build
     target_directory=$(metadata .target_directory) || {
         echo "release: cargo metadata reports no target directory: cargo metadata --format-version 1 --no-deps" >&2
         exit 1
@@ -218,7 +216,7 @@ build)
     set --
     for architecture in $ARCHES; do
         rust_target=$(target "$architecture")
-        HOSTVITALS_RELEASE=1 cargo build --release --locked --offline -p "$NAME" --target "$rust_target"
+        HOSTVITALS_RELEASE=1 cargo build --release --locked -p "$NAME" --target "$rust_target"
         binary=$target_directory/$rust_target/release/$NAME
         check_binary "$architecture" "$binary"
         set -- "$@" "$binary"
@@ -236,46 +234,6 @@ dry-run)
     [ "$#" = 2 ] || usage
     stable
     formula "${2#v}"
-    ;;
-publish)
-    [ "$#" = 4 ] || usage
-    tag=$2 version=${2#v} out=$3 notes=$4
-    [ "$tag" = "v$version" ] || usage
-    [ -f "$notes" ] || usage
-    if [ "$("$out/$NAME" --version)" != "$NAME $version" ] ||
-        ! grep -Fxq "  version \"$version\"" "$out/$NAME.rb"; then
-        echo "release: expected the $NAME $version build and formula in $out" >&2
-        exit 1
-    fi
-
-    # Preserve the two native downloads and the formula's arm64, x86_64 order.
-    set --
-    for architecture in $ARCHES; do
-        archive=$NAME-$version-macos-$architecture.tar.gz
-        mkdir -p "$out/$architecture"
-        lipo "$out/$NAME" -thin "$architecture" -output "$out/$architecture/$NAME"
-        COPYFILE_DISABLE=1 tar -czf "$out/$archive" --no-xattrs -C "$out/$architecture" "$NAME"
-        (cd "$out" && shasum -a 256 "$archive")
-        set -- "$@" "$out/$archive"
-    done >"$out/SHA256SUMS"
-
-    tap=$(mktemp -d)
-    trap 'rm -rf "$tap"' EXIT
-    gh repo clone "$TAP" "$tap" -- --quiet --depth 1
-    mkdir -p "$tap/Formula"
-    formula=$tap/Formula/$NAME.rb
-    awk -v base="https://github.com/$REPO/releases/download/$tag/" '
-        NR == FNR { sha[NR] = $1; file[NR] = $2; next }
-        /url "@URL@"/ { sub(/@URL@/, base file[++i]) }
-        /sha256 "@SHA256@"/ { sub(/@SHA256@/, sha[i]) }
-        { print }
-    ' "$out/SHA256SUMS" "$out/$NAME.rb" >"$formula"
-    ruby -c "$formula" >/dev/null
-    git -C "$tap" add "Formula/$NAME.rb"
-    git -C "$tap" commit --quiet -m "$NAME $version"
-    gh release create "$tag" -R "$REPO" --verify-tag --title "$NAME $version" \
-        --notes-file "$notes" "$@" "$out/SHA256SUMS" "$formula"
-    git -C "$tap" push --quiet origin HEAD
     ;;
 *) usage ;;
 esac

@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Only when the owner asks for a release, run `sendoff plan hostvitals`. Review the commits, version, dependency order and any refusals, then run `sendoff run <plan id>`.",
+  "source": "docs/adr/0014-sendoff-releases-hostvitals.md:3",
+  "why": "This instruction is for the release operator. hostvitals cannot determine who requested a release."
+}

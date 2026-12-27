@@ -43,6 +43,6 @@ Keep `ringmaster wait` running to start dependent tasks and receive reports. Rev
 
 ## Releases
 
-Wait for the owner to request a release. Then run `packaging/release.sh cut vX.Y.Z` from a clean checkout of `main` on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets.
+The gate runs `sendoff check` offline on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets. With sendoff 0.1.0, [signature verification](docs/adr/0014-sendoff-releases-hostvitals.md) would fail after publication.
 
-The script checks the formula's `desc` from `crates/cli/Cargo.toml` and its `agent-when` from the skill. It publishes both archives to GitHub and pushes the formula to `sunfmin/homebrew-tap`, whose [README workflow](https://github.com/sunfmin/homebrew-tap/blob/main/.github/workflows/readme.yml) updates the listing.
+Wait for the owner to request a release. Run `sendoff plan hostvitals`, review the version, commits and any refusals, then run `sendoff run <plan id>`.

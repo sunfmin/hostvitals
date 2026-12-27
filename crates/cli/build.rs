@@ -1,5 +1,5 @@
 //! Stamps the binary with what it was built from, as `HOSTVITALS_VERSION`:
-//! the release alone for a build of the release's tag, and otherwise the
+//! the release alone for packaging or a build of its tag, and otherwise the
 //! release, the commits past the newest tag (or since the first commit, with
 //! no tag) and the commit — `0.2.0+11.g9f58035`, with `.dirty` for a tree that
 //! had changes. A build with no git around it (a tarball) says the release
@@ -12,8 +12,10 @@ use std::process::Command;
 const PACKAGE: &str = "crates/cli/";
 
 fn main() {
+    // sendoff builds and checks the Cargo version before it pushes the tag.
+    println!("cargo:rerun-if-env-changed=HOSTVITALS_RELEASE");
     let release = env!("CARGO_PKG_VERSION");
-    let version = if checkout() {
+    let version = if std::env::var_os("HOSTVITALS_RELEASE").is_none() && checkout() {
         stamped(release)
     } else {
         release.to_string()

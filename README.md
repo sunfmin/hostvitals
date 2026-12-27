@@ -21,8 +21,6 @@ npx skills add sunfmin/hostvitals
 
 Some measurements need root and are skipped without it. hostvitals never runs `sudo` itself; `hostvitals doctor` reports the observation capabilities here and the fixes for anything missing.
 
-## Development
-
 Build locally with `cargo build --locked -p hostvitals` on macOS arm64 or x86_64. Install nextest with `brew install cargo-nextest`. The gate checks formatting, Flux, Clippy, release packaging, Docfit and Truefit, then runs nextest under `slimfit check`.
 
 Flux comes from Homebrew's `sunfmin/tap/flux-toolchain`, with the `fixpoint`, `z3` and Rust nightly it runs on; `./verify.sh` refuses an older or missing one, and `./verify.sh install` installs or upgrades it. The `flux-rs` crates in `Cargo.toml` are pinned to the Flux commit that `brew info sunfmin/tap/flux-toolchain` names.
@@ -30,6 +28,8 @@ Flux comes from Homebrew's `sunfmin/tap/flux-toolchain`, with the `fixpoint`, `z
 The effect crate, `crates/cli`, owns native reads, CLI execution and JSON. The policy crate has no I/O and every function passes Flux. Integration tests run the real binary with a cargo example standing in for each Apple CLI on `PATH`, and native fixtures in place of native reads ([ADR-0011](docs/adr/0011-fixtures-replace-only-what-a-test-names.md)). Build the stand-in with `cargo build --example probe-cli` before running one integration test; the gate builds it.
 
 [GLOSSARY.md](GLOSSARY.md) defines the domain language. [docs/adr](docs/adr) records the decisions: the platform, the sources, observing only, the scope, the Windows, and that hostvitals is the host's one observer.
+
+## Coordinating changes
 
 One director coordinates work with `ringmaster` in one directory on the default branch, `main`. The director runs `./gate.sh` once on the combined change and pushes `main` directly when it passes. Keep deferred work in GitHub issues.
 
@@ -43,6 +43,6 @@ Keep `ringmaster wait` running to start dependent tasks and receive reports. Rev
 
 ## Releases
 
-Only when the owner asks, run `packaging/release.sh cut vX.Y.Z` from a clean checkout of `main` on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets.
+Wait for the owner to request a release. Then run `packaging/release.sh cut vX.Y.Z` from a clean checkout of `main` on an Apple Silicon Mac with Rosetta and both stable Rust Mac targets.
 
 The script checks the formula's `desc` from `crates/cli/Cargo.toml` and its `agent-when` from the skill. It publishes both archives to GitHub and pushes the formula to `sunfmin/homebrew-tap`, whose [README workflow](https://github.com/sunfmin/homebrew-tap/blob/main/.github/workflows/readme.yml) updates the listing.

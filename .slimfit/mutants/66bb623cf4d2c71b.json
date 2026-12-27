@@ -1,0 +1,7 @@
+{
+  "tree": "37051cb4c9940390143bfdc0a409f39c129ffb4f+d1fba762150c532c",
+  "picker": "claude-code:19169a2d:claude-opus-5-6",
+  "author": "codex:ringmaster-60:gpt-6.3-astra",
+  "none": "The listing holds no candidate: the change adds only the build script's reading of HOSTVITALS_RELEASE, which cargo-mutants does not mutate; packaging/release-test.sh and sendoff check fail when the built version is not the released one",
+  "added_lines": 2
+}
